@@ -2,11 +2,11 @@ import { z } from 'zod'
 
 import type { CreateAssetInput } from '@/features/assets/types/asset'
 
-const optionalUuidField = z.union([z.uuid('Select a valid option.'), z.literal('')])
+const optionalUuidField = z.union([z.uuid('validation.invalidOption'), z.literal('')])
 
 export const assetFormSchema = z.object({
-  assetTag: z.string().trim().min(1, 'Asset tag is required.'),
-  displayName: z.string().trim().min(1, 'Display name is required.'),
+  assetTag: z.string().trim().min(1, 'validation.assetTagRequired'),
+  displayName: z.string().trim().min(1, 'validation.displayNameRequired'),
   serialNumber: z.string().trim().optional(),
   hostname: z.string().trim().optional(),
   description: z.string().trim().optional(),

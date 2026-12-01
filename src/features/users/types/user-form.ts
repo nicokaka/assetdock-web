@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { UserRole, UserStatus } from '@/features/users/types/user'
+import { strongPasswordSchema } from '@/lib/password-policy'
 
 export const userRoleOptions: UserRole[] = [
   'ORG_ADMIN',
@@ -16,10 +17,10 @@ export const userStatusOptions: UserStatus[] = [
 ]
 
 export const userFormSchema = z.object({
-  fullName: z.string().trim().min(1, 'Full name is required.'),
-  email: z.email('Enter a valid email address.'),
-  password: z.string().min(8, 'Password must be at least 8 characters.'),
-  roles: z.array(z.enum(userRoleOptions)).min(1, 'Select at least one role.'),
+  fullName: z.string().trim().min(1, 'validation.fullNameRequired'),
+  email: z.email('validation.emailInvalid'),
+  password: strongPasswordSchema,
+  roles: z.array(z.enum(userRoleOptions)).min(1, 'validation.rolesRequired'),
   status: z.enum(userStatusOptions),
 })
 
@@ -38,9 +39,9 @@ export type CreateUserInput = {
 // ────────────────────────────────────────────────
 
 export const userEditFormSchema = z.object({
-  fullName: z.string().trim().min(1, 'Full name is required.'),
-  email: z.email('Enter a valid email address.'),
-  roles: z.array(z.enum(userRoleOptions)).min(1, 'Select at least one role.'),
+  fullName: z.string().trim().min(1, 'validation.fullNameRequired'),
+  email: z.email('validation.emailInvalid'),
+  roles: z.array(z.enum(userRoleOptions)).min(1, 'validation.rolesRequired'),
   status: z.enum(userStatusOptions),
 })
 

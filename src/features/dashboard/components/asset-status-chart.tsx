@@ -64,8 +64,8 @@ export function AssetStatusChart({ data, total }: Props) {
       </CardHeader>
       <CardContent className="grid grid-cols-[1fr_auto] items-center gap-4">
         {/* Donut */}
-        <div className="relative h-40">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="relative h-40 w-full min-w-0">
+          <ResponsiveContainer width="100%" height={160} minWidth={0}>
             <PieChart>
               <Pie
                 data={data}

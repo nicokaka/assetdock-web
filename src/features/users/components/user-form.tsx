@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Shield, Package, FileText, Eye, EyeOff, Check, UserCheck, UserX, Lock } from 'lucide-react'
@@ -14,6 +14,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import {
   type UserFormValues,
   userFormSchema,
@@ -118,6 +119,8 @@ export function UserForm({
     defaultValues,
   })
 
+  const password = useWatch({ control: form.control, name: 'password' })
+
   return (
     <Form {...form}>
       <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
@@ -181,9 +184,7 @@ export function UserForm({
                   </Button>
                 </div>
               </FormControl>
-              <p className="text-xs text-muted-foreground mt-1.5">
-                {t('userForm.passwordRequirements', 'A senha deve ter no mínimo 8 caracteres, contendo letra maiúscula, letra minúscula, número e caractere especial (ex: Senha123!).')}
-              </p>
+              <PasswordStrengthIndicator password={password ?? ''} />
               <FormMessage />
             </FormItem>
           )}

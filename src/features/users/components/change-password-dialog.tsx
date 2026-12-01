@@ -15,25 +15,13 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import { useChangePassword } from '@/features/users/hooks/use-change-password'
 import { HttpError } from '@/lib/http-client'
+import { isValidPasswordPolicy } from '@/lib/password-policy'
 
 interface ChangePasswordDialogProps {
   userId: string
-}
-
-const UPPERCASE_REGEX = /[A-Z]/
-const DIGIT_REGEX = /[0-9]/
-const SPECIAL_CHAR_REGEX = /[!@#$%^&*()_=+[\]{}|;:'",.<>?/`~-]/
-
-function isValidPasswordPolicy(password: string): boolean {
-  return (
-    password.length >= 8 &&
-    password.length <= 72 &&
-    UPPERCASE_REGEX.test(password) &&
-    DIGIT_REGEX.test(password) &&
-    SPECIAL_CHAR_REGEX.test(password)
-  )
 }
 
 export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
@@ -170,12 +158,7 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
                 autoComplete="new-password"
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  'userForm.passwordRequirements',
-                  '8–72 characters, including at least one uppercase letter, one number, and one special character.',
-                )}
-              </p>
+              <PasswordStrengthIndicator password={newPassword} />
             </div>
 
             <div className="grid gap-2">

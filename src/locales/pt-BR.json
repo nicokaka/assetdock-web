@@ -312,7 +312,7 @@
   },
   "userForm": {
     "titleNew": "Novo Usuário",
-    "descriptionNew": "Crie um novo usuário. Ele receberá um e-mail para configurar a senha, se configurado.",
+    "descriptionNew": "Crie um novo usuário e defina a senha inicial e as permissões de acesso.",
     "titleEdit": "Editar Usuário",
     "descriptionEdit": "Atualize o perfil do usuário e as funções do sistema.",
     "labels": {
@@ -656,5 +656,32 @@
       "description": "Ocorreu um erro inesperado ao tentar renderizar esta página.",
       "action": "Voltar para o início"
     }
+  },
+  "passwordPolicy": {
+    "valid": "Senha válida — atende aos critérios de segurança",
+    "incomplete": "Complete todos os requisitos de segurança abaixo",
+    "rules": {
+      "length": "8 a 72 caracteres",
+      "uppercase": "Uma letra maiúscula (A-Z)",
+      "number": "Um número (0-9)",
+      "special": "Um caractere especial (!@#$...)"
+    }
+  },
+  "validation": {
+    "fullNameRequired": "O nome completo é obrigatório.",
+    "fullNameMin": "O nome completo deve ter pelo menos 2 caracteres.",
+    "fullNameMax": "O nome completo deve ter no máximo 200 caracteres.",
+    "orgNameMin": "O nome da organização deve ter pelo menos 2 caracteres.",
+    "orgNameMax": "O nome da organização deve ter no máximo 200 caracteres.",
+    "emailInvalid": "Informe um endereço de e-mail válido.",
+    "rolesRequired": "Selecione pelo menos uma função.",
+    "assetTagRequired": "A tag do ativo é obrigatória.",
+    "displayNameRequired": "O nome do ativo é obrigatório.",
+    "invalidOption": "Selecione uma opção válida.",
+    "passwordMin": "A senha deve ter pelo menos 8 caracteres.",
+    "passwordMax": "A senha deve ter no máximo 72 caracteres.",
+    "passwordUppercase": "A senha deve conter pelo menos uma letra maiúscula.",
+    "passwordNumber": "A senha deve conter pelo menos um número.",
+    "passwordSpecial": "A senha deve conter pelo menos um caractere especial."
   }
 }

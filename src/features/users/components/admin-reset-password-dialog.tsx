@@ -13,9 +13,11 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator'
 import { useSessionQuery } from '@/features/auth/hooks/use-session'
 import { useResetPassword } from '@/features/users/hooks/use-reset-password'
 import { HttpError } from '@/lib/http-client'
+import { isValidPasswordPolicy } from '@/lib/password-policy'
 
 interface AdminResetPasswordDialogProps {
   userId: string
@@ -69,9 +71,12 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    if (newPassword.length < 8) {
+    if (!isValidPasswordPolicy(newPassword)) {
       setValidationError(
-        t('details.user.passwordMinLengthError', 'Password must be at least 8 characters long.')
+        t(
+          'auth.changePassword.policyError',
+          'New password must be 8-72 characters and include at least one uppercase letter, one number, and one special character.',
+        )
       )
       return
     }
@@ -118,9 +123,7 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
                 autoComplete="new-password"
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                {t('userForm.passwordRequirements', 'Minimum 8 characters.')}
-              </p>
+              <PasswordStrengthIndicator password={newPassword} />
               {displayError ? (
                 <p className="text-sm text-destructive">{displayError}</p>
               ) : null}

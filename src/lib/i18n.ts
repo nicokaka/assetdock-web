@@ -14,7 +14,15 @@ const resources = {
   },
 }
 
-i18n
+function syncDocumentLang(lang: string | undefined) {
+  if (typeof document !== 'undefined' && lang) {
+    document.documentElement.lang = lang
+  }
+}
+
+i18n.on('languageChanged', syncDocumentLang)
+
+void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
@@ -23,6 +31,9 @@ i18n
     interpolation: {
       escapeValue: false, // react already safes from xss
     },
+  })
+  .then(() => {
+    syncDocumentLang(i18n.resolvedLanguage ?? i18n.language)
   })
 
 export default i18n

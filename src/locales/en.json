@@ -312,7 +312,7 @@
   },
   "userForm": {
     "titleNew": "New User",
-    "descriptionNew": "Create a new user. They will receive an email to set their password if configured.",
+    "descriptionNew": "Create a new user and define their initial password and access roles.",
     "titleEdit": "Edit User",
     "descriptionEdit": "Update the user's profile and system roles.",
     "labels": {
@@ -656,5 +656,32 @@
       "description": "An unexpected error occurred while trying to render this page.",
       "action": "Return to Home"
     }
+  },
+  "passwordPolicy": {
+    "valid": "Valid password — meets security requirements",
+    "incomplete": "Complete all security requirements below",
+    "rules": {
+      "length": "8–72 characters",
+      "uppercase": "One uppercase letter (A-Z)",
+      "number": "One number (0-9)",
+      "special": "One special character (!@#$...)"
+    }
+  },
+  "validation": {
+    "fullNameRequired": "Full name is required.",
+    "fullNameMin": "Full name must be at least 2 characters.",
+    "fullNameMax": "Full name must be at most 200 characters.",
+    "orgNameMin": "Organization name must be at least 2 characters.",
+    "orgNameMax": "Organization name must be at most 200 characters.",
+    "emailInvalid": "Enter a valid email address.",
+    "rolesRequired": "Select at least one role.",
+    "assetTagRequired": "Asset tag is required.",
+    "displayNameRequired": "Display name is required.",
+    "invalidOption": "Select a valid option.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMax": "Password must be at most 72 characters.",
+    "passwordUppercase": "Password must contain at least one uppercase letter.",
+    "passwordNumber": "Password must contain at least one number.",
+    "passwordSpecial": "Password must contain at least one special character."
   }
 }
