@@ -98,7 +98,6 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           className="border-border/80 bg-background/80 hover:bg-accent/80"
           title={t('auth.changePassword.trigger', 'Change password')}
           aria-label={t('auth.changePassword.trigger', 'Change password')}

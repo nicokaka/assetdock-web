@@ -25,11 +25,50 @@ function getEventIcon(eventType: string) {
   if (eventType === 'WEB_SESSION_EXPIRED') return <Clock className="h-3.5 w-3.5" />
   if (eventType === 'USER_CREATED') return <UserPlus className="h-3.5 w-3.5" />
   if (eventType === 'ASSET_CREATED') return <Package className="h-3.5 w-3.5" />
-  if (eventType === 'ASSET_ASSIGNED') return <PackageCheck className="h-3.5 w-3.5" />
-  if (eventType === 'ASSET_UNASSIGNED') return <PackageX className="h-3.5 w-3.5" />
-  if (eventType === 'ASSET_UPDATED' || eventType === 'USER_UPDATED')
+  if (eventType === 'ASSET_ASSIGNED' || eventType === 'ASSET_CHECKED_OUT')
+    return <PackageCheck className="h-3.5 w-3.5" />
+  if (eventType === 'ASSET_UNASSIGNED' || eventType === 'ASSET_CHECKED_IN')
+    return <PackageX className="h-3.5 w-3.5" />
+  if (
+    eventType === 'ASSET_UPDATED' ||
+    eventType === 'USER_UPDATED' ||
+    eventType === 'PASSWORD_RESET_BY_ADMIN'
+  )
     return <RefreshCw className="h-3.5 w-3.5" />
   return <Activity className="h-3.5 w-3.5" />
+}
+
+function getStringField(details: Record<string, unknown>, key: string): string | null {
+  const value = details[key]
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+function getEventSubtitle(item: AuditLogItem, t: TFunction): string | null {
+  const details = item.details
+  if (!details || typeof details !== 'object' || Array.isArray(details)) {
+    return null
+  }
+
+  if (details.action === 'password_changed') {
+    return t('app.overview.activity.passwordChanged', 'Password changed')
+  }
+
+  for (const field of ['assetTag', 'asset_tag', 'email', 'fullName', 'name']) {
+    const value = getStringField(details, field)
+    if (value) return value
+  }
+
+  const prevStatus =
+    getStringField(details, 'previousStatus') ?? getStringField(details, 'old_status')
+  const nextStatus =
+    getStringField(details, 'newStatus') ?? getStringField(details, 'new_status')
+  if (prevStatus && nextStatus) {
+    return `${prevStatus} → ${nextStatus}`
+  }
+
+  return null
 }
 
 function getEventLabel(eventType: string, t: TFunction): string {
@@ -53,6 +92,7 @@ function timeAgo(iso: string, t: TFunction): string {
 
 function ActivityItem({ item, t }: { item: AuditLogItem, t: TFunction }) {
   const isSuccess = item.outcome === 'SUCCESS' || item.outcome === null
+  const subtitle = getEventSubtitle(item, t)
   return (
     <div className="flex items-start gap-3 py-2.5">
       <div
@@ -68,6 +108,9 @@ function ActivityItem({ item, t }: { item: AuditLogItem, t: TFunction }) {
         <p className="text-xs font-medium text-foreground leading-snug">
           {getEventLabel(item.eventType, t)}
         </p>
+        {subtitle ? (
+          <p className="truncate text-[11px] text-muted-foreground">{subtitle}</p>
+        ) : null}
       </div>
       <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
         {timeAgo(item.occurredAt, t)}

@@ -5,6 +5,7 @@ export type AuditLogItem = {
   resourceType: string | null
   resourceId: string | null
   outcome: string | null
+  details?: Record<string, unknown> | null
   occurredAt: string
 }
 

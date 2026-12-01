@@ -67,14 +67,14 @@ export function UsersPage() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[190px]">
             <SelectValue placeholder={t('app.users.allStatuses', 'All Statuses')} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('app.users.allStatuses', 'All Statuses')}</SelectItem>
             {Object.entries(userStatusLabels).map(([key, label]) => (
               <SelectItem key={key} value={key}>
-                {t(`app.users.status.${key}`, label)}
+                {t(`userForm.status.${key.toLowerCase()}`, label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -87,14 +87,14 @@ export function UsersPage() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[210px]">
             <SelectValue placeholder={t('app.users.allRoles', 'All Roles')} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('app.users.allRoles', 'All Roles')}</SelectItem>
             {Object.entries(userRoleLabels).map(([key, label]) => (
               <SelectItem key={key} value={key}>
-                {t(`app.users.role.${key}`, label)}
+                {t(`userForm.roles.${key.toLowerCase()}`, label)}
               </SelectItem>
             ))}
           </SelectContent>

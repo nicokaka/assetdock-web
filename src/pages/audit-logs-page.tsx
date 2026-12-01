@@ -102,15 +102,18 @@ export function AuditLogsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('audit.allEventTypes', 'All event types')}</SelectItem>
-            {EVENT_TYPE_OPTIONS.map((type) => (
-              <SelectItem key={type} value={type}>
-                {type
-                  .toLowerCase()
-                  .split('_')
-                  .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-                  .join(' ')}
-              </SelectItem>
-            ))}
+            {EVENT_TYPE_OPTIONS.map((type) => {
+              const fallbackLabel = type
+                .toLowerCase()
+                .split('_')
+                .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+                .join(' ')
+              return (
+                <SelectItem key={type} value={type}>
+                  {t(`app.overview.events.${type}`, fallbackLabel)}
+                </SelectItem>
+              )
+            })}
           </SelectContent>
         </Select>
       </div>

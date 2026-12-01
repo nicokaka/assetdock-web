@@ -62,14 +62,14 @@ function KpiContent({ label, value, sublabel, icon, accent = 'default' }: KpiCar
 
 export function KpiCard(props: KpiCardProps) {
   const card = (
-    <Card className="border-border/80 bg-card/78 shadow-sm transition-all duration-200 hover:border-border hover:shadow-md">
+    <Card className="h-full border-border/80 bg-card/78 shadow-sm transition-all duration-200 hover:border-border hover:shadow-md">
       <KpiContent {...props} />
     </Card>
   )
 
   if (props.to) {
     return (
-      <Link to={props.to} className="group block">
+      <Link to={props.to} className="group block h-full">
         {card}
       </Link>
     )

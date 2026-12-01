@@ -64,7 +64,7 @@ export function PeoplePage() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[190px]">
             <SelectValue placeholder={t('app.people.allStatuses', 'All Statuses')} />
           </SelectTrigger>
           <SelectContent>

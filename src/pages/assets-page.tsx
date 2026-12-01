@@ -152,7 +152,7 @@ export function AssetsPage() {
             updateUrlParam('status', val)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[190px]">
             <SelectValue placeholder={t('app.assets.allStatuses', 'All Statuses')} />
           </SelectTrigger>
           <SelectContent>
@@ -172,7 +172,7 @@ export function AssetsPage() {
             updateUrlParam('categoryId', val)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[210px]">
             <SelectValue placeholder={t('app.assets.allCategories', 'All Categories')} />
           </SelectTrigger>
           <SelectContent>
@@ -191,7 +191,7 @@ export function AssetsPage() {
             updateUrlParam('locationId', val)
           }}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger className="w-full sm:w-[210px]">
             <SelectValue placeholder={t('app.assets.allLocations', 'All Locations')} />
           </SelectTrigger>
           <SelectContent>

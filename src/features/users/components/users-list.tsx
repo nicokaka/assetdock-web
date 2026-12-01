@@ -31,6 +31,18 @@ const roleLabels: Record<string, string> = {
   VIEWER: 'Viewer',
 }
 
+const rolePriority: Record<string, number> = {
+  SUPER_ADMIN: 0,
+  ORG_ADMIN: 1,
+  ASSET_MANAGER: 2,
+  AUDITOR: 3,
+  VIEWER: 4,
+}
+
+function isPrimaryRole(role: string) {
+  return role === 'SUPER_ADMIN' || role === 'ORG_ADMIN'
+}
+
 function statusVariant(status: UserSummary['status']) {
   switch (status) {
     case 'ACTIVE':
@@ -76,17 +88,54 @@ export const UsersList = React.memo(function UsersList({ users }: UsersListProps
               {user.email}
             </TableCell>
             <TableCell>
-              <div className="flex flex-wrap gap-1">
-                {user.roles.length > 0 ? (
-                  user.roles.map((role) => (
-                    <Badge key={role} variant="outline" className="text-[11px]">
-                      {t(`userForm.roles.${role.toLowerCase()}`, roleLabels[role] ?? role)}
+              {(() => {
+                const sortedRoles = [...user.roles].sort(
+                  (a, b) => (rolePriority[a] ?? 99) - (rolePriority[b] ?? 99) || a.localeCompare(b),
+                )
+                const allTranslatedLabels = sortedRoles.map((role) =>
+                  t(`userForm.roles.${role.toLowerCase()}`, roleLabels[role] ?? role),
+                )
+                if (sortedRoles.length === 0) {
+                  return (
+                    <span className="text-sm text-muted-foreground">
+                      {t('details.user.noRoles', 'No roles')}
+                    </span>
+                  )
+                }
+                if (sortedRoles.length <= 2) {
+                  return (
+                    <div className="flex flex-wrap gap-1" title={allTranslatedLabels.join(', ')}>
+                      {sortedRoles.map((role, index) => (
+                        <Badge
+                          key={role}
+                          variant={isPrimaryRole(role) ? 'secondary' : 'outline'}
+                          className="text-[11px]"
+                        >
+                          {allTranslatedLabels[index]}
+                        </Badge>
+                      ))}
+                    </div>
+                  )
+                }
+                const primaryRole = sortedRoles[0]
+                return (
+                  <div className="flex flex-wrap gap-1" title={allTranslatedLabels.join(', ')}>
+                    <Badge
+                      variant={isPrimaryRole(primaryRole) ? 'secondary' : 'outline'}
+                      className="text-[11px]"
+                    >
+                      {allTranslatedLabels[0]}
                     </Badge>
-                  ))
-                ) : (
-                  <span className="text-sm text-muted-foreground">{t('details.user.noRoles', 'No roles')}</span>
-                )}
-              </div>
+                    <Badge
+                      variant="outline"
+                      className="text-[11px] text-muted-foreground"
+                      title={allTranslatedLabels.join(', ')}
+                    >
+                      +{sortedRoles.length - 1}
+                    </Badge>
+                  </div>
+                )
+              })()}
             </TableCell>
             <TableCell className="text-right">
               <Link
