@@ -17,8 +17,12 @@ export function UserCreatePage() {
   const createUserMutation = useCreateUserMutation()
 
   async function handleSubmit(values: UserFormValues) {
-    const user = await createUserMutation.mutateAsync(toCreateUserInput(values))
-    navigate(`/app/users/${user.id}`, { replace: true })
+    try {
+      const user = await createUserMutation.mutateAsync(toCreateUserInput(values))
+      navigate(`/app/users/${user.id}`, { replace: true })
+    } catch {
+      // error state handled via createUserMutation.error
+    }
   }
 
   let errorMessage: string | undefined = undefined

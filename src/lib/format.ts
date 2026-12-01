@@ -5,6 +5,18 @@ export function formatTimestamp(value: string | null | undefined): string {
   return new Date(value).toLocaleString()
 }
 
+export function formatLocalDate(value: string | null | undefined): string {
+  if (!value) {
+    return '—'
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim())
+  if (match) {
+    const [, year, month, day] = match
+    return new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString()
+  }
+  return new Date(value).toLocaleDateString()
+}
+
 export function getLookupStateMessage(
   isPending: boolean,
   isError: boolean,

@@ -42,8 +42,12 @@ export function AssetEditPage() {
   const assetLabel = assetQuery.data?.displayName || assetQuery.data?.assetTag || t('breadcrumb.asset', 'Asset')
 
   async function handleSubmit(values: AssetFormValues) {
-    const asset = await updateAssetMutation.mutateAsync(toAssetInput(values))
-    navigate(`/app/assets/${asset.id}`, { replace: true })
+    try {
+      const asset = await updateAssetMutation.mutateAsync(toAssetInput(values))
+      navigate(`/app/assets/${asset.id}`, { replace: true })
+    } catch {
+      // error state handled via updateAssetMutation.error
+    }
   }
 
   const errorMessage =

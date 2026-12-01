@@ -5,7 +5,9 @@
     "loading": "Carregando...",
     "close": "Fechar",
     "cancel": "Cancelar",
+    "save": "Salvar",
     "saving": "Salvando...",
+    "unavailable": "Indisponível",
     "optional": "Opcional",
     "na": "N/A"
   },
@@ -48,7 +50,9 @@
       "mismatchError": "A nova senha e a confirmação não coincidem.",
       "policyError": "A nova senha deve ter entre 8 e 72 caracteres, incluindo letra maiúscula, número e caractere especial."
     },
-    "loadingSession": "Carregando sessão..."
+    "loadingSession": "Carregando sessão...",
+    "connectionError": "Erro de conexão. Verifique sua rede e atualize a página.",
+    "connectionTimeout": "A conexão está demorando muito. Verifique sua rede e atualize a página."
   },
   "app": {
     "header": {
@@ -61,12 +65,17 @@
       "press": "Pressione",
       "toSearch": "para buscar",
       "signOut": "Sair",
-      "search": "Buscar"
+      "search": "Buscar",
+      "searchPlaceholder": "Buscar..."
     },
     "assets": {
       "title": "Ativos",
       "description": "Analise os ativos disponíveis para a sessão atual.",
       "newAsset": "Novo Ativo",
+      "exportCsv": "Exportar CSV",
+      "exporting": "Exportando...",
+      "exportSuccess": "CSV exportado com sucesso.",
+      "exportError": "Não foi possível exportar o CSV. Tente novamente.",
       "searchPlaceholder": "Buscar por tag, nome ou serial...",
       "allStatuses": "Todos os Status",
       "allCategories": "Todas as Categorias",
@@ -96,6 +105,8 @@
       "description": "Gerencie os usuários que têm acesso ao painel.",
       "newUser": "Novo Usuário",
       "searchPlaceholder": "Buscar usuários por nome ou email...",
+      "allStatuses": "Todos os Status",
+      "allRoles": "Todas as Funções",
       "errorTitle": "Não foi possível carregar os usuários",
       "errorDescription": "Por favor, atualize a página ou tente novamente em instantes.",
       "emptyTitle": "Nenhum usuário encontrado",
@@ -343,7 +354,11 @@
     "errorNew": "Não foi possível criar o usuário com os dados fornecidos.",
     "errorDuplicateEmail": "Este endereço de e-mail já está cadastrado para outro usuário na sua organização.",
     "errorEdit": "Não foi possível atualizar o usuário com os dados fornecidos.",
-    "errorGeneric": "Não foi possível processar a requisição."
+    "errorGeneric": "Não foi possível processar a requisição.",
+    "errorValidationDetail": "Dados inválidos: {{detail}}",
+    "errorPasswordRequirements": "A senha deve ter de 8 a 72 caracteres, contendo letra maiúscula, minúscula, número e caractere especial.",
+    "errorTitle": "Não foi possível carregar o usuário",
+    "errorDescription": "Por favor, atualize a página ou tente novamente em instantes."
   },
   "details": {
     "loadingPerson": "Carregando os detalhes mais recentes da pessoa.",
@@ -475,6 +490,8 @@
       "progress": "Progresso",
       "date": "Data",
       "result": "Resultado",
+      "resultSucceeded": "{{count}} processados",
+      "resultFailed": "{{count}} com falha",
       "failureReason": "Motivo da Falha"
     },
     "status": {
@@ -520,6 +537,7 @@
     "submitting": "Configurando...",
     "errorGeneric": "Não foi possível concluir a configuração. O ambiente pode já estar configurado.",
     "errorConflict": "Este sistema já está configurado. Faça login.",
+    "errorThrottle": "Muitas tentativas em pouco tempo. Por favor, aguarde 1 minuto e tente novamente.",
     "subtitle": "Configuração inicial do sistema",
     "cardTitle": "Crie sua organização",
     "cardDescription": "Configure o nome da organização e as credenciais de administrador que serão usadas para gerenciar a plataforma.",
@@ -584,6 +602,10 @@
     },
     "setup": {
       "success": "Sistema configurado com sucesso. Agora você pode fazer login."
+    },
+    "import": {
+      "uploadSuccess": "Arquivo enviado. Importação iniciada.",
+      "uploadError": "Falha ao enviar o arquivo. Verifique o formato e tente novamente."
     }
   },
   "personForm": {
@@ -615,7 +637,8 @@
     "errorEdit": "Não foi possível atualizar os dados da pessoa.",
     "errorGeneric": "Não foi possível processar a requisição.",
     "errorTitle": "Não foi possível carregar os dados",
-    "errorDescription": "Por favor, atualize a página ou tente novamente em instantes."
+    "errorDescription": "Por favor, atualize a página ou tente novamente em instantes.",
+    "emptyDescriptionFilters": "A pessoa solicitada não está disponível para a sessão atual."
   },
   "breadcrumb": {
     "asset": "Ativo",
@@ -626,5 +649,12 @@
     "title": "Página não encontrada",
     "description": "A página solicitada não existe ou foi movida.",
     "backHome": "Ir para o painel"
+  },
+  "errors": {
+    "boundary": {
+      "title": "Algo deu errado",
+      "description": "Ocorreu um erro inesperado ao tentar renderizar esta página.",
+      "action": "Voltar para o início"
+    }
   }
 }

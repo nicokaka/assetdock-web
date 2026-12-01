@@ -17,13 +17,17 @@ export function PersonCreatePage() {
   const createPersonMutation = useCreatePersonMutation()
 
   async function handleSubmit(values: PersonFormValues) {
-    const person = await createPersonMutation.mutateAsync({
-      fullName: values.fullName,
-      email: values.email || undefined,
-      department: values.department || undefined,
-      active: values.active,
-    })
-    navigate(`/app/people/${person.id}`, { replace: true })
+    try {
+      const person = await createPersonMutation.mutateAsync({
+        fullName: values.fullName,
+        email: values.email || undefined,
+        department: values.department || undefined,
+        active: values.active,
+      })
+      navigate(`/app/people/${person.id}`, { replace: true })
+    } catch {
+      // error state handled via createPersonMutation.error
+    }
   }
 
   const errorMessage =

@@ -29,7 +29,7 @@ import {
 import type { AssetDetail, AssetStatus } from '@/features/assets/types/asset'
 import { assetStatusClassName, assetStatusLabels } from '@/features/assets/constants/labels'
 import { DetailRow } from '@/components/ui/detail-row'
-import { formatTimestamp } from '@/lib/format'
+import { formatLocalDate, formatTimestamp } from '@/lib/format'
 import { HttpError } from '@/lib/http-client'
 import { cn } from '@/lib/utils'
 
@@ -58,8 +58,12 @@ export function AssetDetailView({ asset }: AssetDetailViewProps) {
   const status = draftStatus ?? asset.status
 
   async function handleStatusSubmit() {
-    await updateStatusMutation.mutateAsync(status)
-    setDraftStatus(null)
+    try {
+      await updateStatusMutation.mutateAsync(status)
+      setDraftStatus(null)
+    } catch {
+      // react-query shows error state
+    }
   }
 
   async function handleArchive() {
@@ -227,10 +231,10 @@ export function AssetDetailView({ asset }: AssetDetailViewProps) {
             />
           )}
           {asset.purchaseDate && (
-            <DetailRow label={t('details.labels.purchaseDate', 'Purchase date')} value={formatTimestamp(asset.purchaseDate).split(' ')[0]} />
+            <DetailRow label={t('details.labels.purchaseDate', 'Purchase date')} value={formatLocalDate(asset.purchaseDate)} />
           )}
           {asset.warrantyExpiryDate && (
-            <DetailRow label={t('details.labels.warrantyExpiryDate', 'Warranty expiration')} value={formatTimestamp(asset.warrantyExpiryDate).split(' ')[0]} />
+            <DetailRow label={t('details.labels.warrantyExpiryDate', 'Warranty expiration')} value={formatLocalDate(asset.warrantyExpiryDate)} />
           )}
           <DetailRow label={t('details.labels.createdAt', 'Created at')} value={formatTimestamp(asset.createdAt)} />
           <DetailRow label={t('details.labels.updatedAt', 'Last updated')} value={formatTimestamp(asset.updatedAt)} />

@@ -86,7 +86,11 @@ export function AssetAssignmentsSection({ assetId }: AssetAssignmentsSectionProp
   }, [checkoutsQuery.data, assignmentsQuery.data])
 
   async function handleUnassign() {
-    await unassignMutation.mutateAsync()
+    try {
+      await unassignMutation.mutateAsync()
+    } catch {
+      // react-query shows error state
+    }
   }
 
   const unassignErrorMessage =

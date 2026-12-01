@@ -5,7 +5,20 @@ import { AuthenticatedShell } from '@/components/layout/authenticated-shell'
 import { AppShell } from '@/components/layout/app-shell'
 import { RouteErrorBoundary } from '@/components/layout/route-error-boundary'
 import { PageSuspense } from '@/components/layout/page-suspense'
-import { RedirectIfAuthenticated, RequireSession, RedirectIfConfigured } from '@/features/auth/components/session-guard'
+import {
+  RedirectIfAuthenticated,
+  RequireRole,
+  RequireSession,
+  RedirectIfConfigured,
+} from '@/features/auth/components/session-guard'
+import {
+  canManageAssets,
+  canManagePeople,
+  canManageUsers,
+  canViewAuditLogs,
+  canViewImports,
+  canViewUsers,
+} from '@/features/auth/utils/permissions'
 import { NotFoundPage } from '@/pages/not-found-page'
 
 // Lazy page components — each loaded on demand as a separate JS chunk.
@@ -92,9 +105,11 @@ export const router = createBrowserRouter([
           {
             path: 'assets/new',
             element: (
-              <PageSuspense>
-                <AssetCreatePage />
-              </PageSuspense>
+              <RequireRole allow={canManageAssets}>
+                <PageSuspense>
+                  <AssetCreatePage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
@@ -108,41 +123,51 @@ export const router = createBrowserRouter([
           {
             path: 'assets/:assetId/edit',
             element: (
-              <PageSuspense>
-                <AssetEditPage />
-              </PageSuspense>
+              <RequireRole allow={canManageAssets}>
+                <PageSuspense>
+                  <AssetEditPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'users',
             element: (
-              <PageSuspense>
-                <UsersPage />
-              </PageSuspense>
+              <RequireRole allow={canViewUsers}>
+                <PageSuspense>
+                  <UsersPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'users/new',
             element: (
-              <PageSuspense>
-                <UserCreatePage />
-              </PageSuspense>
+              <RequireRole allow={canManageUsers}>
+                <PageSuspense>
+                  <UserCreatePage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'users/:userId',
             element: (
-              <PageSuspense>
-                <UserDetailPage />
-              </PageSuspense>
+              <RequireRole allow={canViewUsers}>
+                <PageSuspense>
+                  <UserDetailPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'users/:userId/edit',
             element: (
-              <PageSuspense>
-                <UserEditPage />
-              </PageSuspense>
+              <RequireRole allow={canManageUsers}>
+                <PageSuspense>
+                  <UserEditPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
@@ -156,9 +181,11 @@ export const router = createBrowserRouter([
           {
             path: 'people/new',
             element: (
-              <PageSuspense>
-                <PersonCreatePage />
-              </PageSuspense>
+              <RequireRole allow={canManagePeople}>
+                <PageSuspense>
+                  <PersonCreatePage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
@@ -172,25 +199,31 @@ export const router = createBrowserRouter([
           {
             path: 'people/:personId/edit',
             element: (
-              <PageSuspense>
-                <PersonEditPage />
-              </PageSuspense>
+              <RequireRole allow={canManagePeople}>
+                <PageSuspense>
+                  <PersonEditPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'audit-logs',
             element: (
-              <PageSuspense>
-                <AuditLogsPage />
-              </PageSuspense>
+              <RequireRole allow={canViewAuditLogs}>
+                <PageSuspense>
+                  <AuditLogsPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {
             path: 'imports',
             element: (
-              <PageSuspense>
-                <ImportsPage />
-              </PageSuspense>
+              <RequireRole allow={canViewImports}>
+                <PageSuspense>
+                  <ImportsPage />
+                </PageSuspense>
+              </RequireRole>
             ),
           },
           {

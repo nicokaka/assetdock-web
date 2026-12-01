@@ -22,20 +22,25 @@ export function PersonEditPage() {
 
   const errorMessage =
     updatePersonMutation.error instanceof HttpError && updatePersonMutation.error.status === 400
-      ? t('personForm.errorEdit', 'Unable to save the person with the provided data.')
+      ? updatePersonMutation.error.message ||
+        t('personForm.errorEdit', 'Unable to save the person with the provided data.')
       : updatePersonMutation.isError
         ? t('personForm.errorGeneric', 'Unable to save the person right now.')
         : undefined
 
   async function handleSubmit(values: PersonFormValues) {
-    await updatePersonMutation.mutateAsync({
-      id: personId,
-      fullName: values.fullName,
-      email: values.email || undefined,
-      department: values.department || undefined,
-      active: values.active,
-    })
-    navigate(`/app/people/${personId}`, { replace: true })
+    try {
+      await updatePersonMutation.mutateAsync({
+        id: personId,
+        fullName: values.fullName,
+        email: values.email || undefined,
+        department: values.department || undefined,
+        active: values.active,
+      })
+      navigate(`/app/people/${personId}`, { replace: true })
+    } catch {
+      // error state handled via updatePersonMutation.error
+    }
   }
 
   return (

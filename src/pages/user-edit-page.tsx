@@ -72,19 +72,23 @@ export function UserEditPage() {
 
     const statusChanged = values.status !== user.status
 
-    if (profileChanged) {
-      await updateUserMutation.mutateAsync(toUpdateUserProfileInput(values))
-    }
+    try {
+      if (profileChanged) {
+        await updateUserMutation.mutateAsync(toUpdateUserProfileInput(values))
+      }
 
-    if (rolesChanged) {
-      await updateRolesMutation.mutateAsync(values.roles)
-    }
+      if (rolesChanged) {
+        await updateRolesMutation.mutateAsync(values.roles)
+      }
 
-    if (statusChanged) {
-      await updateStatusMutation.mutateAsync(values.status)
-    }
+      if (statusChanged) {
+        await updateStatusMutation.mutateAsync(values.status)
+      }
 
-    navigate(`/app/users/${userId}`, { replace: true })
+      navigate(`/app/users/${userId}`, { replace: true })
+    } catch {
+      // error state handled via mutation errors
+    }
   }
 
   return (
@@ -105,7 +109,7 @@ export function UserEditPage() {
       {userQuery.isPending ? (
         <Card className="border-border shadow-none">
           <CardContent className="py-6 text-sm text-muted-foreground">
-            Loading user...
+            {t('details.loadingUser', 'Loading user...')}
           </CardContent>
         </Card>
       ) : null}
@@ -113,9 +117,11 @@ export function UserEditPage() {
       {userQuery.isError ? (
         <Card className="border-border shadow-none">
           <CardHeader>
-            <CardTitle className="text-base font-medium">Unable to load user</CardTitle>
+            <CardTitle className="text-base font-medium">
+              {t('userForm.errorTitle', 'Unable to load user')}
+            </CardTitle>
             <CardDescription>
-              Please refresh the page or try again in a moment.
+              {t('userForm.errorDescription', 'Please refresh the page or try again in a moment.')}
             </CardDescription>
           </CardHeader>
         </Card>

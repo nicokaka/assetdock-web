@@ -5,7 +5,9 @@
     "loading": "Loading...",
     "close": "Close",
     "cancel": "Cancel",
+    "save": "Save",
     "saving": "Saving...",
+    "unavailable": "Unavailable",
     "optional": "Optional",
     "na": "N/A"
   },
@@ -48,7 +50,9 @@
       "mismatchError": "New password and confirmation do not match.",
       "policyError": "New password must be 8-72 characters and include at least one uppercase letter, one number, and one special character."
     },
-    "loadingSession": "Loading session..."
+    "loadingSession": "Loading session...",
+    "connectionError": "Connection error. Please check your network and refresh.",
+    "connectionTimeout": "Connection is taking too long. Please check your network and refresh."
   },
   "app": {
     "header": {
@@ -61,12 +65,17 @@
       "press": "Press",
       "toSearch": "to search",
       "signOut": "Sign out",
-      "search": "Search"
+      "search": "Search",
+      "searchPlaceholder": "Search..."
     },
     "assets": {
       "title": "Assets",
       "description": "Review the assets available to the current session.",
       "newAsset": "New Asset",
+      "exportCsv": "Export CSV",
+      "exporting": "Exporting...",
+      "exportSuccess": "CSV exported successfully.",
+      "exportError": "Failed to export CSV. Please try again.",
       "searchPlaceholder": "Search by tag, name or serial...",
       "allStatuses": "All Statuses",
       "allCategories": "All Categories",
@@ -96,6 +105,8 @@
       "description": "Manage the users that have access to the dashboard.",
       "newUser": "New User",
       "searchPlaceholder": "Search users by name or email...",
+      "allStatuses": "All Statuses",
+      "allRoles": "All Roles",
       "errorTitle": "Unable to load users",
       "errorDescription": "Please refresh the page or try again in a moment.",
       "emptyTitle": "No users found",
@@ -343,7 +354,11 @@
     "errorNew": "Unable to create the user with the provided data.",
     "errorDuplicateEmail": "This email address is already registered to another user in your organization.",
     "errorEdit": "Unable to update the user with the provided data.",
-    "errorGeneric": "Unable to process the request right now."
+    "errorGeneric": "Unable to process the request right now.",
+    "errorValidationDetail": "Invalid data: {{detail}}",
+    "errorPasswordRequirements": "Password must be 8-72 characters and include uppercase, lowercase, number, and special character.",
+    "errorTitle": "Unable to load user",
+    "errorDescription": "Please refresh the page or try again in a moment."
   },
   "details": {
     "loadingPerson": "Fetching the latest person details.",
@@ -475,6 +490,8 @@
       "progress": "Progress",
       "date": "Date",
       "result": "Result",
+      "resultSucceeded": "{{count}} succeeded",
+      "resultFailed": "{{count}} failed",
       "failureReason": "Failure"
     },
     "status": {
@@ -520,6 +537,7 @@
     "submitting": "Setting up...",
     "errorGeneric": "Unable to complete setup. The environment might already be configured.",
     "errorConflict": "This system is already configured. Please sign in.",
+    "errorThrottle": "Too many attempts in a short time. Please wait 1 minute and try again.",
     "subtitle": "Initial system configuration",
     "cardTitle": "Create your organization",
     "cardDescription": "Set up the organization name and the administrator credentials that will be used to manage the platform.",
@@ -584,6 +602,10 @@
     },
     "setup": {
       "success": "System configured successfully. You can now sign in."
+    },
+    "import": {
+      "uploadSuccess": "File uploaded. Import started.",
+      "uploadError": "Failed to upload file. Check the file format and try again."
     }
   },
   "personForm": {
@@ -615,7 +637,8 @@
     "errorEdit": "Unable to save the person with the provided data.",
     "errorGeneric": "Unable to save the person right now.",
     "errorTitle": "Unable to load person",
-    "errorDescription": "Please refresh the page or try again in a moment."
+    "errorDescription": "Please refresh the page or try again in a moment.",
+    "emptyDescriptionFilters": "The requested person is unavailable for the current session."
   },
   "breadcrumb": {
     "asset": "Asset",
@@ -626,5 +649,12 @@
     "title": "Page not found",
     "description": "The page you requested does not exist or has been moved.",
     "backHome": "Go to dashboard"
+  },
+  "errors": {
+    "boundary": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred while trying to render this page.",
+      "action": "Return to Home"
+    }
   }
 }

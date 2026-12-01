@@ -22,7 +22,9 @@ function SessionLoadingState({ isError }: { isError?: boolean }) {
     <div className="py-10 text-sm text-muted-foreground flex flex-col items-center justify-center min-h-[50vh]">
       {isError || showTimeout ? (
         <span className="text-destructive">
-          {isError ? 'Connection error.' : 'Connection is taking too long.'} Please check your network and refresh.
+          {isError
+            ? t('auth.connectionError', 'Connection error. Please check your network and refresh.')
+            : t('auth.connectionTimeout', 'Connection is taking too long. Please check your network and refresh.')}
         </span>
       ) : (
         <span>{t('auth.loadingSession', 'Loading session...')}</span>
@@ -61,7 +63,7 @@ export function RequireSession({ children }: PropsWithChildren) {
     // 401/403 are treated as unauthenticated, which redirects to /login.
     const err = sessionQuery.error as { status?: number }
     if (err?.status !== 401 && err?.status !== 403) {
-       return <SessionLoadingState isError={true} />
+      return <SessionLoadingState isError={true} />
     }
   }
 
@@ -121,6 +123,19 @@ export function RedirectIfConfigured({ children }: PropsWithChildren) {
 
   if (setupQuery.data?.configured) {
     return <Navigate to="/login" replace />
+  }
+
+  return children
+}
+
+export function RequireRole({
+  allow,
+  children,
+}: PropsWithChildren<{ allow: (role: string | null | undefined) => boolean }>) {
+  const sessionQuery = useSessionQuery()
+
+  if (!allow(sessionQuery.data?.user.role)) {
+    return <Navigate to="/app" replace />
   }
 
   return children

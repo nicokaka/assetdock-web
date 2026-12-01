@@ -20,8 +20,12 @@ export function AssetCreatePage() {
   const createAssetMutation = useCreateAssetMutation()
 
   async function handleSubmit(values: AssetFormValues) {
-    const asset = await createAssetMutation.mutateAsync(toAssetInput(values))
-    navigate(`/app/assets/${asset.id}`, { replace: true })
+    try {
+      const asset = await createAssetMutation.mutateAsync(toAssetInput(values))
+      navigate(`/app/assets/${asset.id}`, { replace: true })
+    } catch {
+      // error state handled via createAssetMutation.error
+    }
   }
 
   const errorMessage =
