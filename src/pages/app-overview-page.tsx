@@ -23,6 +23,7 @@ import { useState, useMemo } from 'react'
 
 import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { KpiCard } from '@/features/dashboard/components/kpi-card'
 import { AssetStatusChart } from '@/features/dashboard/components/asset-status-chart'
 import { AssetHealthBar } from '@/features/dashboard/components/asset-health-bar'
@@ -87,7 +88,7 @@ export function AppOverviewPage() {
   usePageTitle(useTranslation().t('app.header.overview', 'Overview'))
   const { t } = useTranslation()
   const sessionQuery = useSessionQuery()
-  const { stats, isLoading: statsLoading } = useDashboardStats()
+  const { stats, isLoading: statsLoading, isError: statsError } = useDashboardStats()
   const { data: categories = [] } = useCategoriesQuery()
   const assetsQuery = useAssetsQuery({ size: 100 })
   const allAssets = useMemo(() => assetsQuery.data?.items ?? [], [assetsQuery.data?.items])
@@ -343,12 +344,30 @@ export function AppOverviewPage() {
         </div>
       )}
 
+      {/* Error Banner */}
+      {statsError ? (
+        <Card className="border-destructive/40 bg-destructive/5 shadow-none">
+          <CardContent className="py-3 text-sm text-destructive">
+            {t(
+              'app.overview.errorTitle',
+              'Unable to load dashboard metrics right now. Please refresh the page.'
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KpiCard
           label={t('app.overview.kpi.totalAssets', 'Total Assets')}
           value={isCurrentLoading ? '—' : displayStats.total}
-          sublabel={t('app.overview.kpi.totalAssetsSub', 'across all categories')}
+          sublabel={
+            selectedOptionId === 'all'
+              ? t('app.overview.kpi.totalAssetsSub', 'across all categories')
+              : t('app.overview.kpi.inCategory', 'in {{category}}', {
+                  category: selectedOption.name,
+                })
+          }
           icon={<Server className="h-4 w-4" />}
           to={getFilterUrl('/app/assets')}
           accent="default"
@@ -393,7 +412,11 @@ export function AppOverviewPage() {
 
       {/* Charts Row */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <AssetStatusChart data={displayStats.statusChartData} total={displayStats.total} />
+        <AssetStatusChart
+          data={displayStats.statusChartData}
+          total={displayStats.total}
+          getStatusUrl={(status) => getFilterUrl('/app/assets', status)}
+        />
         <AssetHealthBar
           statusCounts={displayStats.statusCounts}
           total={displayStats.total}

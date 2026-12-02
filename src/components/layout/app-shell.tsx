@@ -11,7 +11,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="relative isolate min-h-screen overflow-hidden">
+      <div className="relative isolate min-h-screen overflow-x-clip">
         <div className="absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,rgba(15,23,42,0.1),transparent_58%)]" />
         <div className="absolute left-0 top-20 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(148,163,184,0.16),transparent_70%)] blur-3xl" />
         <div

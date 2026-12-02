@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '@/components/layout/page-header'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { AuditLogList } from '@/features/audit/components/audit-log-list'
 import { useAuditLogsQuery } from '@/features/audit/hooks/use-audit-logs'
+import { useUsersListQuery } from '@/features/users/hooks/use-users'
 import { PaginationControls } from '@/components/ui/pagination-controls'
-import { SearchInput } from '@/components/ui/search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { usePageTitle } from '@/hooks/use-page-title'
 
@@ -55,18 +58,26 @@ export function AuditLogsPage() {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [eventType, setEventType] = useState<string>('all')
-  // M-8: Actor search sends a UUID to the backend — client-side filtering was page-scoped only.
-  const [actorSearch, setActorSearch] = useState('')
+  const [actorUserId, setActorUserId] = useState<string>('all')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
 
-  // Only send actorUserId if the input looks like a valid UUID to avoid 400 errors.
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-  const actorUserId = actorSearch && uuidRegex.test(actorSearch.trim()) ? actorSearch.trim() : undefined
+  const usersQuery = useUsersListQuery({ size: 100 })
+  const usersById = useMemo(
+    () => new Map((usersQuery.data?.items ?? []).map((u) => [u.id, u])),
+    [usersQuery.data?.items]
+  )
+
+  const from = fromDate ? new Date(`${fromDate}T00:00:00`).toISOString() : undefined
+  const to = toDate ? new Date(`${toDate}T23:59:59.999`).toISOString() : undefined
 
   const auditLogsQuery = useAuditLogsQuery({
     page,
     size: 20,
     eventType: eventType !== 'all' ? eventType : undefined,
-    actorUserId,
+    actorUserId: actorUserId !== 'all' ? actorUserId : undefined,
+    from,
+    to,
   })
 
   function handleEventTypeChange(val: string) {
@@ -74,10 +85,21 @@ export function AuditLogsPage() {
     setPage(1)
   }
 
-  function handleActorSearch(val: string) {
-    setActorSearch(val)
+  function handleActorChange(val: string) {
+    setActorUserId(val)
     setPage(1)
   }
+
+  function clearFilters() {
+    setEventType('all')
+    setActorUserId('all')
+    setFromDate('')
+    setToDate('')
+    setPage(1)
+  }
+
+  const hasActiveFilters =
+    actorUserId !== 'all' || eventType !== 'all' || Boolean(fromDate) || Boolean(toDate)
 
   return (
     <section className="space-y-6">
@@ -90,12 +112,20 @@ export function AuditLogsPage() {
         description={t('audit.description', 'Review recent security and operational events visible to the current session.')}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <SearchInput
-          value={actorSearch}
-          onChange={handleActorSearch}
-          placeholder={t('audit.searchPlaceholder', 'Filter by actor ID...')}
-        />
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={actorUserId} onValueChange={handleActorChange}>
+          <SelectTrigger className="w-full sm:w-[220px]">
+            <SelectValue placeholder={t('audit.allActors', 'All users')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('audit.allActors', 'All users')}</SelectItem>
+            {(usersQuery.data?.items ?? []).map((user) => (
+              <SelectItem key={user.id} value={user.id}>
+                {user.fullName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Select value={eventType} onValueChange={handleEventTypeChange}>
           <SelectTrigger className="w-full sm:w-[220px]">
             <SelectValue placeholder={t('audit.allEventTypes', 'All event types')} />
@@ -116,10 +146,39 @@ export function AuditLogsPage() {
             })}
           </SelectContent>
         </Select>
+        <Input
+          type="date"
+          value={fromDate}
+          onChange={(e) => {
+            setFromDate(e.target.value)
+            setPage(1)
+          }}
+          aria-label={t('audit.fromDate', 'From date')}
+          title={t('audit.fromDate', 'From date')}
+          className="w-full sm:w-[160px]"
+        />
+        <Input
+          type="date"
+          value={toDate}
+          min={fromDate || undefined}
+          onChange={(e) => {
+            setToDate(e.target.value)
+            setPage(1)
+          }}
+          aria-label={t('audit.toDate', 'To date')}
+          title={t('audit.toDate', 'To date')}
+          className="w-full sm:w-[160px]"
+        />
+        {hasActiveFilters ? (
+          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+            <X className="mr-1 h-3.5 w-3.5" />
+            {t('audit.clearFilters', 'Clear filters')}
+          </Button>
+        ) : null}
       </div>
 
       {auditLogsQuery.isPending ? (
-        <TableSkeleton columns={5} />
+        <TableSkeleton columns={6} />
       ) : null}
 
       {auditLogsQuery.isError ? (
@@ -135,7 +194,7 @@ export function AuditLogsPage() {
           <CardHeader>
             <CardTitle className="text-base font-medium">{t('audit.emptyTitle', 'No audit logs found')}</CardTitle>
             <CardDescription>
-              {actorSearch || eventType !== 'all'
+              {hasActiveFilters
                 ? t('audit.emptyFilters', 'No entries match the current filters.')
                 : t('audit.emptyDescription', 'Audit entries will appear here when activity becomes available for this session.')}
             </CardDescription>
@@ -145,7 +204,7 @@ export function AuditLogsPage() {
 
       {auditLogsQuery.isSuccess && (auditLogsQuery.data?.items ?? []).length > 0 ? (
         <div className="space-y-4">
-          <AuditLogList items={auditLogsQuery.data.items} />
+          <AuditLogList items={auditLogsQuery.data.items} usersById={usersById} />
           {auditLogsQuery.data.totalPages > 1 ? (
             <PaginationControls
               page={auditLogsQuery.data.page}

@@ -115,6 +115,7 @@ function getResourcePath(item: AuditLogItem): string | null {
   const type = item.resourceType?.toLowerCase()
   if (type === 'asset') return `/app/assets/${item.resourceId}`
   if (type === 'user') return `/app/users/${item.resourceId}`
+  if (type === 'person') return `/app/people/${item.resourceId}`
   return null
 }
 
@@ -296,6 +297,10 @@ export function RecentActivityFeed() {
                   </div>
                 ))}
               </div>
+            ) : query.isError ? (
+              <p className="py-3 text-xs text-destructive">
+                {t('audit.errorTitle', 'Unable to load audit logs')}
+              </p>
             ) : items.length === 0 ? (
               <p className="py-3 text-xs text-muted-foreground">
                 {t('app.overview.activity.noActivity', 'No activity yet.')}

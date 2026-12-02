@@ -220,6 +220,9 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
                   )}
                 </AlertDialogDescription>
               </AlertDialogHeader>
+              {statusErrorMessage ? (
+                <p className="text-sm text-destructive">{statusErrorMessage}</p>
+              ) : null}
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={updateStatusMutation.isPending}>
                   {t('details.asset.archiveCancel', 'Cancel')}
@@ -328,6 +331,9 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
                   )}
                 </AlertDialogDescription>
               </AlertDialogHeader>
+              {rolesErrorMessage ? (
+                <p className="text-sm text-destructive">{rolesErrorMessage}</p>
+              ) : null}
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={updateRolesMutation.isPending}>
                   {t('details.asset.archiveCancel', 'Cancel')}

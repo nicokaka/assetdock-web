@@ -30,11 +30,13 @@ export function AssetHealthBar({ statusCounts, total, healthRate }: Props) {
   const orderedStatuses = STATUS_ORDER.filter((s) => statusCounts[s] !== undefined)
 
   const healthColor =
-    healthRate >= 70
-      ? 'text-emerald-600'
-      : healthRate >= 40
-        ? 'text-amber-600'
-        : 'text-rose-600'
+    total === 0
+      ? 'text-muted-foreground'
+      : healthRate >= 70
+        ? 'text-emerald-600'
+        : healthRate >= 40
+          ? 'text-amber-600'
+          : 'text-rose-600'
 
   return (
     <Card className="border-border/80 bg-card/78 shadow-sm">
@@ -44,7 +46,7 @@ export function AssetHealthBar({ statusCounts, total, healthRate }: Props) {
             {t('app.overview.health.title', 'Asset Health')}
           </CardTitle>
           <span className={cn('text-sm font-semibold', healthColor)}>
-            {healthRate}% {t('app.overview.health.operational', 'operational')}
+            {total === 0 ? '—' : `${healthRate}% ${t('app.overview.health.operational', 'operational')}`}
           </span>
         </div>
 

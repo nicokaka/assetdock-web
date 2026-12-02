@@ -15,6 +15,7 @@ type StatusDataItem = {
 type Props = {
   data: StatusDataItem[]
   total: number
+  getStatusUrl?: (status: string) => string
 }
 
 function CustomTooltip({
@@ -39,7 +40,7 @@ function CustomTooltip({
   )
 }
 
-export function AssetStatusChart({ data, total }: Props) {
+export function AssetStatusChart({ data, total, getStatusUrl }: Props) {
   const { t } = useTranslation()
 
   if (data.length === 0) {
@@ -104,7 +105,7 @@ export function AssetStatusChart({ data, total }: Props) {
           {data.map((item) => (
             <Link
               key={item.status}
-              to="/app/assets"
+              to={getStatusUrl ? getStatusUrl(item.status) : `/app/assets?status=${item.status}`}
               className="flex items-center gap-2 group"
             >
               <span

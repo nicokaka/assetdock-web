@@ -140,6 +140,7 @@
     "overview": {
       "title": "Visão Geral",
       "description": "Status do inventário de ativos e atividade operacional recente.",
+      "errorTitle": "Não foi possível carregar as métricas do painel no momento. Por favor, atualize a página.",
       "categories": {
         "all": "Todas as Categorias",
         "laptops": "Laptops",
@@ -148,6 +149,7 @@
       "kpi": {
         "totalAssets": "Total de Ativos",
         "totalAssetsSub": "em todas as categorias",
+        "inCategory": "em {{category}}",
         "assigned": "Operacionais",
         "assignedSub": "operacionais (atribuídos + em estoque)",
         "activeCheckouts": "Ativos Atribuídos",
@@ -521,10 +523,27 @@
     "errorTitle": "Não foi possível carregar os logs",
     "errorDescription": "Por favor, atualize a página.",
     "searchPlaceholder": "Filtrar por ID do ator...",
+    "allActors": "Todos os usuários",
     "allEventTypes": "Todos os tipos de evento",
+    "fromDate": "Data inicial",
+    "toDate": "Data final",
+    "clearFilters": "Limpar filtros",
+    "showDetails": "Mostrar detalhes",
+    "hideDetails": "Ocultar detalhes",
+    "detailsTitle": "Detalhes",
     "emptyFilters": "Nenhum registro corresponde aos filtros atuais.",
     "actorSystem": "Sistema",
     "resourceFallback": "Recurso",
+    "resourceTypes": {
+      "asset": "Ativo",
+      "user": "Usuário",
+      "person": "Pessoa",
+      "category": "Categoria",
+      "manufacturer": "Fabricante",
+      "location": "Localização",
+      "import_job": "Importação",
+      "organization": "Organização"
+    },
     "outcome": {
       "success": "Sucesso",
       "failure": "Falha",
@@ -624,8 +643,12 @@
     "createError": "Falha ao criar item"
   },
   "search": {
+    "dialogTitle": "Busca global",
+    "dialogDescription": "Busque por ativos e usuários.",
     "placeholder": "Digite um comando ou busque...",
+    "typeHint": "Digite pelo menos 2 caracteres para buscar ativos e usuários...",
     "searching": "Buscando...",
+    "error": "Não foi possível realizar a busca no momento.",
     "noResults": "Nenhum resultado encontrado."
   },
   "toast": {

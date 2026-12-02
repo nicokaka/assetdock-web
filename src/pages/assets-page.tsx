@@ -232,7 +232,7 @@ export function AssetsPage() {
             <CardTitle className="text-base font-medium">{t('app.assets.emptyTitle', 'No assets found')}</CardTitle>
             <CardDescription>
               {search || status !== 'all' || categoryId !== 'all' || locationId !== 'all'
-                ? t('app.assets.emptyDescriptionFilters', 'Try adjusting your filters.') 
+                ? t('app.assets.emptyDescriptionFilters', 'Try adjusting your filters.')
                 : t('app.assets.emptyDescriptionStart', 'Create the first asset to start working with the inventory area.')}
             </CardDescription>
           </CardHeader>

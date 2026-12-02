@@ -140,6 +140,7 @@
     "overview": {
       "title": "Overview",
       "description": "Asset inventory status and recent operational activity.",
+      "errorTitle": "Unable to load dashboard metrics right now. Please refresh the page.",
       "categories": {
         "all": "All Categories",
         "laptops": "Laptops",
@@ -148,6 +149,7 @@
       "kpi": {
         "totalAssets": "Total Assets",
         "totalAssetsSub": "across all categories",
+        "inCategory": "in {{category}}",
         "assigned": "Operational",
         "assignedSub": "operational (assigned + in stock)",
         "activeCheckouts": "Assigned Assets",
@@ -521,10 +523,27 @@
     "errorTitle": "Unable to load audit logs",
     "errorDescription": "Please refresh the page.",
     "searchPlaceholder": "Filter by actor ID...",
+    "allActors": "All users",
     "allEventTypes": "All event types",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "clearFilters": "Clear filters",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "detailsTitle": "Details",
     "emptyFilters": "No entries match the current filters.",
     "actorSystem": "System",
     "resourceFallback": "Resource",
+    "resourceTypes": {
+      "asset": "Asset",
+      "user": "User",
+      "person": "Person",
+      "category": "Category",
+      "manufacturer": "Manufacturer",
+      "location": "Location",
+      "import_job": "Import",
+      "organization": "Organization"
+    },
     "outcome": {
       "success": "Success",
       "failure": "Failure",
@@ -624,8 +643,12 @@
     "createError": "Failed to create item"
   },
   "search": {
+    "dialogTitle": "Global search",
+    "dialogDescription": "Search across assets and users.",
     "placeholder": "Type a command or search...",
+    "typeHint": "Type at least 2 characters to search assets and users...",
     "searching": "Searching...",
+    "error": "Unable to perform search right now.",
     "noResults": "No results found."
   },
   "toast": {

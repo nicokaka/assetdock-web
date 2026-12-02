@@ -31,7 +31,7 @@ export function AuthenticatedShell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="relative isolate min-h-screen overflow-hidden">
+      <div className="relative isolate min-h-screen overflow-x-clip">
         <div className="absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_top,rgba(15,23,42,0.08),transparent_60%)] pointer-events-none" />
         <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
           <header className="sticky top-0 z-20 mb-8 rounded-2xl border border-border/80 bg-background/88 px-4 py-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/72 sm:px-5">
