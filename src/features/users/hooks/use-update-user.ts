@@ -42,6 +42,10 @@ export function useUpdateUserMutation(userId: string) {
 
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['users'] })
+      void queryClient.invalidateQueries({ queryKey: ['people'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['session'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
     },
   })
 }

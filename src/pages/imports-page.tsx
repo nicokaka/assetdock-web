@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '@/components/layout/page-header'
@@ -11,6 +12,11 @@ import { canImportAssets } from '@/features/auth/utils/permissions'
 import { HttpError } from '@/lib/http-client'
 import { usePageTitle } from '@/hooks/use-page-title'
 
+const CSV_TEMPLATE_CONTENT = [
+  'asset_tag,display_name,serial_number,hostname,description,category_id,manufacturer_id,location_id,status,purchase_date,warranty_expiry_date',
+  'AST-001,Notebook Corporativo,SN-123456,nb-corp-01,Equipamento de exemplo,,,,IN_STOCK,2026-01-15,2029-01-15',
+].join('\n')
+
 export function ImportsPage() {
   usePageTitle(useTranslation().t('imports.title', 'Imports'))
   const { t } = useTranslation()
@@ -22,6 +28,18 @@ export function ImportsPage() {
   const importJobQuery = useImportJobQuery(jobId)
 
   const currentJob = importJobQuery.data ?? uploadMutation.data
+
+  function handleDownloadTemplate() {
+    const blob = new Blob([CSV_TEMPLATE_CONTENT], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'assetdock-import-template.csv'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    window.URL.revokeObjectURL(url)
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -50,7 +68,7 @@ export function ImportsPage() {
         return error.message
       }
     }
-    return t('imports.errorTitle', 'Unable to upload the CSV right now.')
+    return t('imports.uploadError', 'Unable to upload the CSV right now.')
   }
 
   return (
@@ -64,10 +82,45 @@ export function ImportsPage() {
         <CardHeader>
           <CardTitle className="text-base font-medium">{t('imports.dropzone.title', 'CSV import')}</CardTitle>
           <CardDescription>
-            {t('imports.dropzone.description', 'Select a single CSV file to create an asset import job.')}
+            {t('imports.dropzone.description', 'Select a CSV file to create an asset import job.')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {canUpload ? (
+            <div className="space-y-2 rounded-lg border border-border/70 bg-muted/30 p-3.5 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-foreground">
+                  {t('imports.guide.title', 'CSV format requirements')}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1.5 text-xs"
+                  onClick={handleDownloadTemplate}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {t('imports.guide.downloadTemplate', 'Download CSV template')}
+                </Button>
+              </div>
+              <p>
+                {t(
+                  'imports.guide.required',
+                  'Required columns: asset_tag, display_name'
+                )}
+              </p>
+              <p>
+                {t(
+                  'imports.guide.optional',
+                  'Optional columns: serial_number, hostname, description, category_id, manufacturer_id, location_id, status (IN_STOCK, IN_MAINTENANCE, RETIRED), purchase_date, warranty_expiry_date (YYYY-MM-DD)'
+                )}
+              </p>
+              <p>
+                {t('imports.guide.limits', 'Limits: max file size 2 MB, up to 1,000 rows per import.')}
+              </p>
+            </div>
+          ) : null}
+
           {canUpload ? (
             <form className="space-y-4" onSubmit={handleSubmit}>
               <input

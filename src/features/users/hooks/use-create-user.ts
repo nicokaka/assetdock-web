@@ -13,6 +13,9 @@ export function useCreateUserMutation() {
     mutationFn: (input: CreateUserInput) => createUser(input),
     onSuccess: (user) => {
       void queryClient.invalidateQueries({ queryKey: ['users'] })
+      void queryClient.invalidateQueries({ queryKey: ['people'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       queryClient.setQueryData(['users', 'detail', user.id], user)
       toast.success(t('toast.user.createSuccess', 'User created successfully'))
     },

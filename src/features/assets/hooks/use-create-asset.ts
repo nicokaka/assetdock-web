@@ -13,6 +13,8 @@ export function useCreateAssetMutation() {
     mutationFn: (input: CreateAssetInput) => createAsset(input),
     onSuccess: (asset) => {
       void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       queryClient.setQueryData(['assets', asset.id], asset)
       toast.success(t('toast.asset.createSuccess', 'Asset created successfully'))
     },

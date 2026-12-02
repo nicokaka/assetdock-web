@@ -130,11 +130,7 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
         return current.filter((r) => r !== role && r !== 'ORG_ADMIN')
       }
 
-      const updated = [...current, role]
-      const hasAllChildRoles = ORG_CHILD_ROLES.every((child) => updated.includes(child))
-      return hasAllChildRoles
-        ? (Array.from(new Set([...updated, 'ORG_ADMIN'])) as UserRole[])
-        : updated
+      return Array.from(new Set([...current, role])) as UserRole[]
     })
   }
 

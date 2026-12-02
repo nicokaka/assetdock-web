@@ -42,6 +42,9 @@ export function useUpdateAssetStatusMutation(assetId: string) {
 
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['asset-timeline', assetId] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
     },
   })
 }
@@ -82,6 +85,9 @@ export function useArchiveAssetMutation(assetId: string) {
 
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['asset-timeline', assetId] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
     },
   })
 }

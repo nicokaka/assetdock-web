@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Download } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -21,26 +21,32 @@ import { usePageTitle } from '@/hooks/use-page-title'
 import { httpClient, HttpError } from '@/lib/http-client'
 import { toast } from 'sonner'
 
+function parsePageParam(value: string | null): number {
+  const parsed = value ? Number.parseInt(value, 10) : 1
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+}
+
 export function AssetsPage() {
   usePageTitle(useTranslation().t('app.header.assets', 'Assets'))
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const [page, setPage] = useState(() => {
-    const p = searchParams.get('page')
-    return p ? parseInt(p, 10) : 1
-  })
+  const [page, setPage] = useState(() => parsePageParam(searchParams.get('page')))
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '')
   const [status, setStatus] = useState(() => searchParams.get('status') ?? 'all')
   const [categoryId, setCategoryId] = useState(() => searchParams.get('categoryId') ?? 'all')
   const [locationId, setLocationId] = useState(() => searchParams.get('locationId') ?? 'all')
   const debouncedSearch = useDebounce(search, 400)
+  const lastUrlSearchRef = useRef(searchParams.get('search') ?? '')
 
   // Sync state with URL when browser navigation occurs (back/forward or external link)
   useEffect(() => {
-    const p = searchParams.get('page')
-    setPage(p ? parseInt(p, 10) : 1)
-    setSearch(searchParams.get('search') ?? '')
+    setPage(parsePageParam(searchParams.get('page')))
+    const urlSearch = searchParams.get('search') ?? ''
+    if (urlSearch !== lastUrlSearchRef.current) {
+      lastUrlSearchRef.current = urlSearch
+      setSearch(urlSearch)
+    }
     setStatus(searchParams.get('status') ?? 'all')
     setCategoryId(searchParams.get('categoryId') ?? 'all')
     setLocationId(searchParams.get('locationId') ?? 'all')
@@ -67,6 +73,7 @@ export function AssetsPage() {
     // Only update if search has actually debounced to a different value than the URL param
     const currentUrlSearch = searchParams.get('search') ?? ''
     if (debouncedSearch !== currentUrlSearch) {
+      lastUrlSearchRef.current = debouncedSearch
       updateUrlParam('search', debouncedSearch, true)
     }
   }, [debouncedSearch, searchParams, updateUrlParam])

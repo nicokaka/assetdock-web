@@ -9,7 +9,15 @@
     "saving": "Salvando...",
     "unavailable": "Indisponível",
     "optional": "Opcional",
-    "na": "N/A"
+    "na": "N/A",
+    "notAvailable": "Não disponível",
+    "pagination": {
+      "pageOf": "Página {{page}} de {{totalPages}}",
+      "first": "Ir para a primeira página",
+      "previous": "Ir para a página anterior",
+      "next": "Ir para a próxima página",
+      "last": "Ir para a última página"
+    }
   },
   "auth": {
     "login": {
@@ -88,7 +96,11 @@
         "viewButton": "QR Code",
         "title": "QR Code do Ativo",
         "description": "Escaneie este código para acessar rapidamente os detalhes do ativo.",
-        "downloadLabel": "Print Label (PDF)"
+        "downloadLabel": "Imprimir Etiqueta (PDF)",
+        "downloadingLabel": "Gerando PDF...",
+        "downloadError": "Não foi possível baixar a etiqueta em PDF.",
+        "loadError": "Falha ao carregar o QR Code",
+        "imageAlt": "QR Code de {{tag}}"
       },
       "table": {
         "actions": "Ações",
@@ -153,8 +165,8 @@
         "title": "Distribuição de Ativos",
         "noData": "Sem dados",
         "total": "total",
-        "assetCount": "{{count}} ativo",
-        "assetCount_plural": "{{count}} ativos"
+        "assetCount_one": "{{count}} ativo",
+        "assetCount_other": "{{count}} ativos"
       },
       "activity": {
         "title": "Atividade Recente",
@@ -342,6 +354,7 @@
       "password": "Crie uma senha"
     },
     "roles": {
+      "super_admin": "Super Administrador",
       "org_admin": "Administrador da Organização",
       "asset_manager": "Gestor de Ativos",
       "auditor": "Auditor do Sistema",
@@ -492,7 +505,14 @@
     "errorDescription": "Por favor, atualize a página.",
     "searchPlaceholder": "Filtrar por ID do ator...",
     "allEventTypes": "Todos os tipos de evento",
-    "emptyFilters": "Nenhum registro corresponde aos filtros atuais."
+    "emptyFilters": "Nenhum registro corresponde aos filtros atuais.",
+    "actorSystem": "Sistema",
+    "resourceFallback": "Recurso",
+    "outcome": {
+      "success": "Sucesso",
+      "failure": "Falha",
+      "unknown": "Desconhecido"
+    }
   },
   "imports": {
     "title": "Importações",
@@ -506,24 +526,35 @@
       "result": "Resultado",
       "resultSucceeded": "{{count}} processados",
       "resultFailed": "{{count}} com falha",
-      "failureReason": "Motivo da Falha"
+      "failureReason": "Motivo da Falha",
+      "errorsHeading": "Erros por linha ({{count}})",
+      "errorLine": "Linha {{line}}"
     },
     "status": {
       "PENDING": "Pendente",
       "PROCESSING": "Processando",
       "COMPLETED": "Concluído",
+      "COMPLETED_WITH_ERRORS": "Concluído com erros",
       "FAILED": "Falhou"
     },
     "emptyTitle": "Nenhuma importação encontrada",
     "emptyDescription": "Comece enviando um arquivo CSV com seus ativos.",
     "errorTitle": "Não foi possível carregar as importações",
+    "uploadError": "Não foi possível enviar o CSV no momento.",
     "errorTooLarge": "O arquivo CSV excede o tamanho máximo permitido.",
     "errorRateLimit": "Muitas tentativas de importação. Aguarde um instante e tente novamente.",
     "refreshJob": "Atualizar status",
     "refreshingJob": "Atualizando...",
+    "guide": {
+      "title": "Requisitos do formato CSV",
+      "required": "Colunas obrigatórias: asset_tag, display_name",
+      "optional": "Colunas opcionais: serial_number, hostname, description, category_id, manufacturer_id, location_id, status (IN_STOCK, IN_MAINTENANCE, RETIRED), purchase_date, warranty_expiry_date (YYYY-MM-DD)",
+      "limits": "Limites: tamanho máximo de 2 MB e até 1.000 linhas por importação.",
+      "downloadTemplate": "Baixar modelo CSV"
+    },
     "dropzone": {
       "title": "Enviar CSV",
-      "description": "Arraste e solte um arquivo CSV aqui, ou clique para selecionar.",
+      "description": "Selecione um arquivo CSV para iniciar a importação de ativos.",
       "uploading": "Enviando..."
     }
   },
@@ -618,7 +649,9 @@
       "success": "Sistema configurado com sucesso. Agora você pode fazer login."
     },
     "import": {
-      "uploadSuccess": "Arquivo enviado. Importação iniciada.",
+      "uploadSuccess": "Importação concluída com sucesso.",
+      "completedWithErrors": "Importação concluída com {{count}} erros.",
+      "failed": "A importação falhou. Revise os detalhes abaixo.",
       "uploadError": "Falha ao enviar o arquivo. Verifique o formato e tente novamente."
     }
   },

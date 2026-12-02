@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { QrCode, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -22,22 +23,24 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isDownloading, setIsDownloading] = useState(false)
+  const [hasError, setHasError] = useState(false)
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null)
 
   const fetchQrCode = async () => {
-    if (qrCodeUrl) return // already fetched
+    if (qrCodeUrl) return
 
     setIsLoading(true)
+    setHasError(false)
     try {
       const blob = await httpClient.request<Blob>(`/assets/${assetId}/qr-code`, {
         method: 'GET',
-        // Request as blob since it's an image
         responseType: 'blob',
       })
       const url = URL.createObjectURL(blob)
       setQrCodeUrl(url)
-    } catch (error) {
-      console.error('Failed to load QR Code', error)
+    } catch {
+      setHasError(true)
     } finally {
       setIsLoading(false)
     }
@@ -46,10 +49,13 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open)
     if (open) {
-      fetchQrCode()
-    } else if (qrCodeUrl) {
-      URL.revokeObjectURL(qrCodeUrl)
-      setQrCodeUrl(null)
+      void fetchQrCode()
+    } else {
+      setHasError(false)
+      if (qrCodeUrl) {
+        URL.revokeObjectURL(qrCodeUrl)
+        setQrCodeUrl(null)
+      }
     }
   }
 
@@ -62,13 +68,14 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
   }, [qrCodeUrl])
 
   const downloadLabel = async () => {
+    setIsDownloading(true)
     try {
       const blob = await httpClient.request<Blob>(`/assets/${assetId}/label`, {
         method: 'GET',
         responseType: 'blob',
       })
       const url = URL.createObjectURL(blob)
-      
+
       const a = document.createElement('a')
       a.href = url
       a.download = `label-${assetTag}.pdf`
@@ -76,8 +83,10 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-    } catch (error) {
-      console.error('Failed to download Label PDF', error)
+    } catch {
+      toast.error(t('app.assets.qrCode.downloadError', 'Failed to download label PDF.'))
+    } finally {
+      setIsDownloading(false)
     }
   }
 
@@ -89,7 +98,7 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
           {t('app.assets.qrCode.viewButton', 'QR Code')}
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('app.assets.qrCode.title', 'Asset QR Code')}</DialogTitle>
@@ -98,17 +107,21 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center justify-center p-6 space-y-4">
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-border/50">
+        <div className="flex flex-col items-center justify-center space-y-4 p-6">
+          <div className="rounded-lg border border-border/50 bg-white p-4 shadow-sm">
             {isLoading ? (
-              <div className="w-48 h-48 flex items-center justify-center text-muted-foreground animate-pulse">
-                Loading...
+              <div className="flex h-48 w-48 animate-pulse items-center justify-center text-sm text-muted-foreground">
+                {t('common.loading', 'Loading...')}
               </div>
-            ) : qrCodeUrl ? (
-              <img src={qrCodeUrl} alt={`QR Code for ${assetTag}`} className="w-48 h-48" />
+            ) : !hasError && qrCodeUrl ? (
+              <img
+                src={qrCodeUrl}
+                alt={t('app.assets.qrCode.imageAlt', 'QR Code for {{tag}}', { tag: assetTag })}
+                className="h-48 w-48"
+              />
             ) : (
-              <div className="w-48 h-48 flex items-center justify-center text-destructive">
-                Failed to load
+              <div className="flex h-48 w-48 items-center justify-center text-center text-sm text-destructive">
+                {t('app.assets.qrCode.loadError', 'Failed to load QR Code')}
               </div>
             )}
           </div>
@@ -119,9 +132,11 @@ export function QrCodeViewer({ assetId, assetTag }: QrCodeViewerProps) {
           <Button variant="outline" onClick={() => setIsOpen(false)}>
             {t('common.close', 'Close')}
           </Button>
-          <Button onClick={downloadLabel} className="gap-2">
+          <Button onClick={() => void downloadLabel()} disabled={isDownloading} className="gap-2">
             <Printer className="h-4 w-4" />
-            {t('app.assets.qrCode.downloadLabel', 'Print Label (PDF)')}
+            {isDownloading
+              ? t('app.assets.qrCode.downloadingLabel', 'Generating PDF...')
+              : t('app.assets.qrCode.downloadLabel', 'Print Label (PDF)')}
           </Button>
         </div>
       </DialogContent>

@@ -180,12 +180,7 @@ export function UserEditForm({
                           // Unchecking a child role: also uncheck ORG_ADMIN if it was checked
                           updated = current.filter((r) => r !== role && r !== 'ORG_ADMIN')
                         } else {
-                          updated = [...current, role]
-                          // If all child roles are checked, auto-select ORG_ADMIN too!
-                          const hasAllSubRoles = (['ASSET_MANAGER', 'AUDITOR', 'VIEWER'] as UserRole[]).every((r) => updated.includes(r))
-                          if (hasAllSubRoles) {
-                            updated = Array.from(new Set([...updated, 'ORG_ADMIN'])) as UserRole[]
-                          }
+                          updated = Array.from(new Set([...current, role])) as UserRole[]
                         }
                       }
                       field.onChange(updated)

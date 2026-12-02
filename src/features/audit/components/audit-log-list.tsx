@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 import React from 'react'
 import { Badge } from '@/components/ui/badge'
@@ -23,7 +24,7 @@ function formatTimestamp(value: string, locale: string) {
   }).format(new Date(value))
 }
 
-function formatTarget(item: AuditLogItem) {
+function formatTarget(item: AuditLogItem, t: TFunction) {
   if (!item.resourceType && !item.resourceId) {
     return '—'
   }
@@ -36,7 +37,7 @@ function formatTarget(item: AuditLogItem) {
     ? `${item.resourceId.slice(0, 8)}…`
     : item.resourceId
 
-  return `${item.resourceType ?? 'Resource'} · ${shortId}`
+  return `${item.resourceType ?? t('audit.resourceFallback', 'Resource')} · ${shortId}`
 }
 
 function formatEventType(value: string) {
@@ -47,9 +48,9 @@ function formatEventType(value: string) {
     .join(' ')
 }
 
-function formatActor(value: AuditLogItem['actorUserId']) {
+function formatActor(value: AuditLogItem['actorUserId'], t: TFunction) {
   if (!value) {
-    return 'System'
+    return t('audit.actorSystem', 'System')
   }
 
   return `${value.slice(0, 8)}…`
@@ -96,10 +97,10 @@ export const AuditLogList = React.memo(function AuditLogList({ items }: AuditLog
               </Badge>
             </TableCell>
             <TableCell className="font-mono text-xs text-muted-foreground">
-              {formatActor(item.actorUserId)}
+              {formatActor(item.actorUserId, t)}
             </TableCell>
             <TableCell className="text-muted-foreground">
-              {formatTarget(item)}
+              {formatTarget(item, t)}
             </TableCell>
           </TableRow>
         ))}

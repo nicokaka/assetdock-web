@@ -3,7 +3,6 @@ export type AppRole = 'SUPER_ADMIN' | 'ORG_ADMIN' | 'ASSET_MANAGER' | 'AUDITOR' 
 const ASSET_MANAGER_ROLES: readonly AppRole[] = ['SUPER_ADMIN', 'ORG_ADMIN', 'ASSET_MANAGER']
 const USER_READ_ROLES: readonly AppRole[] = ['SUPER_ADMIN', 'ORG_ADMIN', 'AUDITOR']
 const USER_WRITE_ROLES: readonly AppRole[] = ['SUPER_ADMIN', 'ORG_ADMIN']
-const IMPORT_READ_ROLES: readonly AppRole[] = ['SUPER_ADMIN', 'ORG_ADMIN', 'ASSET_MANAGER', 'AUDITOR']
 const AUDIT_READ_ROLES: readonly AppRole[] = ['SUPER_ADMIN', 'ORG_ADMIN', 'AUDITOR']
 
 function hasAnyRole(role: string | null | undefined, allowed: readonly AppRole[]): boolean {
@@ -31,7 +30,7 @@ export function canManageUsers(role: string | null | undefined): boolean {
 }
 
 export function canViewImports(role: string | null | undefined): boolean {
-  return hasAnyRole(role, IMPORT_READ_ROLES)
+  return hasAnyRole(role, ASSET_MANAGER_ROLES)
 }
 
 export function canImportAssets(role: string | null | undefined): boolean {

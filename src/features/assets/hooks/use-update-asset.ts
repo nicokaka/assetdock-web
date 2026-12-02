@@ -47,6 +47,9 @@ export function useUpdateAssetMutation(assetId: string) {
     onSettled: () => {
       // Revalidate list and detail regardless of success/failure.
       void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['asset-timeline', assetId] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
     },
   })
 }

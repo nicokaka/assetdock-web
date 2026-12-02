@@ -60,6 +60,7 @@ export function useCheckoutMutation(fixedAssetId?: string) {
       }
       void queryClient.invalidateQueries({ queryKey: ['people', 'history'] })
       void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       toast.success(t('app.checkout.successToast', 'Asset assigned successfully'))
     },
   })
@@ -83,6 +84,7 @@ export function useCheckinMutation(assetId: string) {
       void queryClient.invalidateQueries({ queryKey: ['asset-timeline', assetId] })
       void queryClient.invalidateQueries({ queryKey: ['people', 'history'] })
       void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       toast.success(t('app.checkin.successToast', 'Asset returned to stock'))
     },
   })

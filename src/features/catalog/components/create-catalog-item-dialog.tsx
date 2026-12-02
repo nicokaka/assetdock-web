@@ -45,6 +45,7 @@ export function CreateCatalogItemDialog({ type, onSuccess }: CreateCatalogItemDi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    e.stopPropagation()
     if (!name.trim()) return
 
     try {
@@ -63,7 +64,7 @@ export function CreateCatalogItemDialog({ type, onSuccess }: CreateCatalogItemDi
       <DialogTrigger asChild>
         <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" type="button">
           <Plus className="h-4 w-4" />
-          <span className="sr-only">Add new</span>
+          <span className="sr-only">{titles[type]}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

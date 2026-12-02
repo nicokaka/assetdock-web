@@ -40,6 +40,8 @@ export function useCreatePersonMutation() {
     mutationFn: (input: CreatePersonInput) => createPerson(input),
     onSuccess: (person) => {
       void queryClient.invalidateQueries({ queryKey: ['people'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       queryClient.setQueryData(['people', 'detail', person.id], person)
       toast.success(t('toast.person.createSuccess', 'Person created successfully'))
     },
@@ -57,6 +59,9 @@ export function useUpdatePersonMutation() {
     mutationFn: (input: UpdatePersonInput & { id: string }) => updatePerson(input),
     onSuccess: (person) => {
       void queryClient.invalidateQueries({ queryKey: ['people'] })
+      void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       queryClient.setQueryData(['people', 'detail', person.id], person)
       toast.success(t('toast.person.updateSuccess', 'Person updated successfully'))
     },
@@ -74,6 +79,9 @@ export function useDeletePersonMutation() {
     mutationFn: (id: string) => deletePerson(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['people'] })
+      void queryClient.invalidateQueries({ queryKey: ['assets'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
       toast.success(t('toast.person.deleteSuccess', 'Person deleted successfully'))
     },
     onError: () => {

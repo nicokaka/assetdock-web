@@ -9,7 +9,15 @@
     "saving": "Saving...",
     "unavailable": "Unavailable",
     "optional": "Optional",
-    "na": "N/A"
+    "na": "N/A",
+    "notAvailable": "Not available",
+    "pagination": {
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "first": "Go to first page",
+      "previous": "Go to previous page",
+      "next": "Go to next page",
+      "last": "Go to last page"
+    }
   },
   "auth": {
     "login": {
@@ -88,7 +96,11 @@
         "viewButton": "QR Code",
         "title": "Asset QR Code",
         "description": "Scan this code to quickly access the asset details.",
-        "downloadLabel": "Print Label (PDF)"
+        "downloadLabel": "Print Label (PDF)",
+        "downloadingLabel": "Generating PDF...",
+        "downloadError": "Failed to download label PDF.",
+        "loadError": "Failed to load QR Code",
+        "imageAlt": "QR Code for {{tag}}"
       },
       "table": {
         "actions": "Actions",
@@ -153,8 +165,8 @@
         "title": "Asset Distribution",
         "noData": "No data",
         "total": "total",
-        "assetCount": "{{count}} asset",
-        "assetCount_plural": "{{count}} assets"
+        "assetCount_one": "{{count}} asset",
+        "assetCount_other": "{{count}} assets"
       },
       "activity": {
         "title": "Recent Activity",
@@ -342,6 +354,7 @@
       "password": "Create a password"
     },
     "roles": {
+      "super_admin": "Super Admin",
       "org_admin": "Organization Admin",
       "asset_manager": "Asset Manager",
       "auditor": "System Auditor",
@@ -492,7 +505,14 @@
     "errorDescription": "Please refresh the page.",
     "searchPlaceholder": "Filter by actor ID...",
     "allEventTypes": "All event types",
-    "emptyFilters": "No entries match the current filters."
+    "emptyFilters": "No entries match the current filters.",
+    "actorSystem": "System",
+    "resourceFallback": "Resource",
+    "outcome": {
+      "success": "Success",
+      "failure": "Failure",
+      "unknown": "Unknown"
+    }
   },
   "imports": {
     "title": "Imports",
@@ -506,24 +526,35 @@
       "result": "Result",
       "resultSucceeded": "{{count}} succeeded",
       "resultFailed": "{{count}} failed",
-      "failureReason": "Failure"
+      "failureReason": "Failure",
+      "errorsHeading": "Row errors ({{count}})",
+      "errorLine": "Line {{line}}"
     },
     "status": {
       "PENDING": "Pending",
       "PROCESSING": "Processing",
       "COMPLETED": "Completed",
+      "COMPLETED_WITH_ERRORS": "Completed with errors",
       "FAILED": "Failed"
     },
     "emptyTitle": "No imports found",
     "emptyDescription": "Start by uploading a CSV file with your assets.",
     "errorTitle": "Unable to load imports",
+    "uploadError": "Unable to upload the CSV right now.",
     "errorTooLarge": "The uploaded CSV exceeds the maximum allowed file size.",
     "errorRateLimit": "Too many import requests. Please wait a moment and try again.",
     "refreshJob": "Refresh status",
     "refreshingJob": "Refreshing...",
+    "guide": {
+      "title": "CSV format requirements",
+      "required": "Required columns: asset_tag, display_name",
+      "optional": "Optional columns: serial_number, hostname, description, category_id, manufacturer_id, location_id, status (IN_STOCK, IN_MAINTENANCE, RETIRED), purchase_date, warranty_expiry_date (YYYY-MM-DD)",
+      "limits": "Limits: max file size 2 MB, up to 1,000 rows per import.",
+      "downloadTemplate": "Download CSV template"
+    },
     "dropzone": {
       "title": "Upload CSV",
-      "description": "Drag and drop a CSV file here, or click to select.",
+      "description": "Select a CSV file to create an asset import job.",
       "uploading": "Uploading..."
     }
   },
@@ -618,7 +649,9 @@
       "success": "System configured successfully. You can now sign in."
     },
     "import": {
-      "uploadSuccess": "File uploaded. Import started.",
+      "uploadSuccess": "Import completed successfully.",
+      "completedWithErrors": "Import completed with {{count}} errors.",
+      "failed": "Import failed. Review the error details below.",
       "uploadError": "Failed to upload file. Check the file format and try again."
     }
   },

@@ -29,9 +29,11 @@ function CustomTooltip({
   const item = payload[0].payload
   return (
     <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
-      <p className="font-medium text-foreground">{item.label}</p>
+      <p className="font-medium text-foreground">
+        {t(`app.overview.status.${item.status}`, item.label)}
+      </p>
       <p className="text-muted-foreground">
-        {t('app.overview.distribution.assetCount', { count: item.count, defaultValue: '{{count}} asset', defaultValue_plural: '{{count}} assets' })} · {item.percentage}%
+        {t('app.overview.distribution.assetCount', { count: item.count })} · {item.percentage}%
       </p>
     </div>
   )
