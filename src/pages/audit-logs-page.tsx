@@ -72,7 +72,7 @@ export function AuditLogsPage() {
   const to = toDate ? new Date(`${toDate}T23:59:59.999`).toISOString() : undefined
 
   const auditLogsQuery = useAuditLogsQuery({
-    page,
+    page: page - 1,
     size: 20,
     eventType: eventType !== 'all' ? eventType : undefined,
     actorUserId: actorUserId !== 'all' ? actorUserId : undefined,
@@ -207,7 +207,7 @@ export function AuditLogsPage() {
           <AuditLogList items={auditLogsQuery.data.items} usersById={usersById} />
           {auditLogsQuery.data.totalPages > 1 ? (
             <PaginationControls
-              page={auditLogsQuery.data.page}
+              page={auditLogsQuery.data.page + 1}
               totalPages={auditLogsQuery.data.totalPages}
               onPageChange={setPage}
             />
