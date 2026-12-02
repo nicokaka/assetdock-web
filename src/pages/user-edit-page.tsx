@@ -44,24 +44,32 @@ export function UserEditPage() {
     updateRolesMutation.isPending ||
     updateStatusMutation.isPending
 
-  const isAnyError =
-    updateUserMutation.isError ||
-    updateRolesMutation.isError ||
-    updateStatusMutation.isError
+  const firstError =
+    updateUserMutation.error ??
+    updateRolesMutation.error ??
+    updateStatusMutation.error
 
-  const isValidationError =
-    (updateUserMutation.error instanceof HttpError && updateUserMutation.error.status === 400) ||
-    (updateRolesMutation.error instanceof HttpError && updateRolesMutation.error.status === 400) ||
-    (updateStatusMutation.error instanceof HttpError && updateStatusMutation.error.status === 400)
-
-  const errorMessage = isValidationError
-    ? t('userForm.errorEdit', 'Unable to save the user with the provided data.')
-    : isAnyError
-      ? t('userForm.errorGeneric', 'Unable to save the user right now.')
-      : undefined
+  const errorMessage =
+    firstError instanceof HttpError
+      ? firstError.status === 409
+        ? t(
+            'userForm.errorDuplicateEmail',
+            'This email address is already registered to another user in your organization.'
+          )
+        : firstError.status === 400
+          ? firstError.message ||
+            t('userForm.errorEdit', 'Unable to save the user with the provided data.')
+          : t('userForm.errorGeneric', 'Unable to save the user right now.')
+      : firstError
+        ? t('userForm.errorGeneric', 'Unable to save the user right now.')
+        : undefined
 
   async function handleSubmit(values: UserEditFormValues) {
     const user = userQuery.data!
+
+    updateUserMutation.reset()
+    updateRolesMutation.reset()
+    updateStatusMutation.reset()
 
     const profileChanged =
       values.fullName !== user.fullName || values.email !== user.email

@@ -29,11 +29,14 @@ export function AssetCreatePage() {
   }
 
   const errorMessage =
-    createAssetMutation.error instanceof HttpError && createAssetMutation.error.status === 400
-      ? t('assetForm.errorNew', 'Unable to create the asset with the provided data.')
-      : createAssetMutation.isError
-        ? t('assetForm.errorGeneric', 'Unable to process the request right now.')
-        : undefined
+    createAssetMutation.error instanceof HttpError && createAssetMutation.error.status === 409
+      ? t('assetForm.errorDuplicateTag', 'An asset with this tag already exists in your organization.')
+      : createAssetMutation.error instanceof HttpError && createAssetMutation.error.status === 400
+        ? createAssetMutation.error.message ||
+          t('assetForm.errorNew', 'Unable to create the asset with the provided data.')
+        : createAssetMutation.isError
+          ? t('assetForm.errorGeneric', 'Unable to process the request right now.')
+          : undefined
 
   return (
     <section className="space-y-6">

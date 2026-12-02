@@ -21,9 +21,15 @@ export function PersonEditPage() {
   const personLabel = personQuery.data?.fullName || t('breadcrumb.person', 'Person')
 
   const errorMessage =
-    updatePersonMutation.error instanceof HttpError && updatePersonMutation.error.status === 400
-      ? updatePersonMutation.error.message ||
-        t('personForm.errorEdit', 'Unable to save the person with the provided data.')
+    updatePersonMutation.error instanceof HttpError &&
+    (updatePersonMutation.error.status === 400 || updatePersonMutation.error.status === 409)
+      ? updatePersonMutation.error.message?.toLowerCase().includes('assigned assets')
+        ? t(
+            'personForm.errorDeactivateWithAssets',
+            'Cannot deactivate a person who currently has assigned assets. Return their assets first.'
+          )
+        : updatePersonMutation.error.message ||
+          t('personForm.errorEdit', 'Unable to save the person with the provided data.')
       : updatePersonMutation.isError
         ? t('personForm.errorGeneric', 'Unable to save the person right now.')
         : undefined

@@ -31,8 +31,10 @@ export function PersonCreatePage() {
   }
 
   const errorMessage =
-    createPersonMutation.error instanceof HttpError && createPersonMutation.error.status === 400
-      ? t('personForm.errorNew', 'Unable to create the person with the provided data.')
+    createPersonMutation.error instanceof HttpError &&
+    (createPersonMutation.error.status === 400 || createPersonMutation.error.status === 409)
+      ? createPersonMutation.error.message ||
+        t('personForm.errorNew', 'Unable to create the person with the provided data.')
       : createPersonMutation.isError
         ? t('personForm.errorGeneric', 'Unable to create the person right now.')
         : undefined

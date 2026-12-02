@@ -333,6 +333,7 @@
     "submittingEdit": "Salvando...",
     "back": "Voltar aos ativos",
     "errorNew": "Não foi possível criar o ativo com os dados fornecidos.",
+    "errorDuplicateTag": "Já existe um ativo com esta tag na sua organização.",
     "errorEdit": "Não foi possível atualizar o ativo com os dados fornecidos.",
     "errorGeneric": "Não foi possível processar a requisição."
   },
@@ -425,10 +426,17 @@
     "asset": {
       "notFound": "Ativo não encontrado.",
       "alreadyArchived": "Este ativo já foi arquivado.",
+      "archiveRequiresRetired": "Apenas ativos aposentados podem ser arquivados. Altere o status para Aposentado primeiro.",
+      "archiveHint": "O arquivamento oculta permanentemente este ativo aposentado das listagens ativas.",
       "archiveTitle": "Arquivar Ativo",
       "archiveDescription": "Tem certeza de que deseja arquivar este ativo? Esta ação ocultará o ativo das listas ativas.",
       "archiveConfirm": "Sim, arquivar",
       "archiveCancel": "Cancelar",
+      "retireTitle": "Aposentar este ativo?",
+      "retireDescription": "Aposentado é um status definitivo e não pode ser revertido. Depois disso, você poderá arquivar o ativo.",
+      "retireConfirm": "Confirmar aposentadoria",
+      "statusLockedAssigned": "Devolva este ativo antes de alterar o status.",
+      "statusLockedRetired": "Aposentado é um status definitivo e não pode ser alterado.",
       "unassigned": "Este ativo não está atribuído no momento.",
       "assignedTo": "Atribuído a",
       "assignedSince": "Desde"
@@ -484,7 +492,16 @@
       "resetSuccess": "Senha redefinida com sucesso.",
       "resetError": "Falha ao redefinir a senha.",
       "passwordMinLengthError": "A senha deve ter pelo menos 8 caracteres.",
-      "noRoles": "Sem funções"
+      "noRoles": "Sem funções",
+      "cannotDisableSelf": "Você não pode desativar nem bloquear a sua própria conta.",
+      "statusConfirmTitle": "Confirmar alteração de status?",
+      "statusConfirmDescription": "Alterar o status deste usuário para Inativo ou Bloqueado encerrará imediatamente todas as suas sessões ativas.",
+      "statusConfirmAction": "Confirmar",
+      "selfDemoteTitle": "Remover Administrador da Organização de você mesmo?",
+      "selfDemoteDescription": "Remover a função de Administrador da Organização da sua própria conta revogará imediatamente seu acesso administrativo.",
+      "selfDemoteConfirm": "Remover função Admin",
+      "copyPassword": "Copiar senha",
+      "passwordCopied": "Senha temporária copiada para a área de transferência."
     },
     "loading": "Carregando...",
     "loadingUser": "Buscando os dados mais recentes do usuário."
@@ -576,7 +593,8 @@
       "adminEmail": "admin@empresa.com.br",
       "organizationName": "Acme Corp",
       "adminFullName": "Ex: João da Silva",
-      "adminPassword": "Crie uma senha forte"
+      "adminPassword": "Crie uma senha forte",
+      "confirmPassword": "Repita a senha"
     },
     "submit": "Concluir Configuração",
     "submitting": "Configurando...",
@@ -682,6 +700,7 @@
     "back": "Voltar para pessoas",
     "errorNew": "Não foi possível cadastrar a pessoa com os dados fornecidos.",
     "errorEdit": "Não foi possível atualizar os dados da pessoa.",
+    "errorDeactivateWithAssets": "Não é possível desativar uma pessoa que possui ativos atribuídos. Devolva os ativos primeiro.",
     "errorGeneric": "Não foi possível processar a requisição.",
     "errorTitle": "Não foi possível carregar os dados",
     "errorDescription": "Por favor, atualize a página ou tente novamente em instantes.",
@@ -729,6 +748,8 @@
     "passwordMax": "A senha deve ter no máximo 72 caracteres.",
     "passwordUppercase": "A senha deve conter pelo menos uma letra maiúscula.",
     "passwordNumber": "A senha deve conter pelo menos um número.",
-    "passwordSpecial": "A senha deve conter pelo menos um caractere especial."
+    "passwordSpecial": "A senha deve conter pelo menos um caractere especial.",
+    "confirmPasswordRequired": "Confirme a senha.",
+    "passwordMismatch": "As senhas não conferem."
   }
 }

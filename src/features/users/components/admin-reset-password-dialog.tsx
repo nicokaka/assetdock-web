@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Check, Copy, Eye, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -28,6 +30,8 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [newPassword, setNewPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
@@ -39,6 +43,8 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
       setValidationError(null)
       setSuccess(true)
       setNewPassword('')
+      setShowPassword(false)
+      setCopied(false)
       setTimeout(() => {
         setOpen(false)
         setSuccess(false)
@@ -48,11 +54,13 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
 
   // Only ORG_ADMIN and SUPER_ADMIN can reset passwords.
   // ORG_ADMIN cannot reset SUPER_ADMIN passwords.
+  // Self-password changes belong in the header ChangePasswordDialog.
+  const isSelf = session?.user?.id === userId
   const isSuperAdmin = session?.user?.role === 'SUPER_ADMIN'
   const isOrgAdmin = session?.user?.role === 'ORG_ADMIN'
   const isTargetSuperAdmin = userRoles.includes('SUPER_ADMIN')
 
-  const canResetPassword = isSuperAdmin || (isOrgAdmin && !isTargetSuperAdmin)
+  const canResetPassword = !isSelf && (isSuperAdmin || (isOrgAdmin && !isTargetSuperAdmin))
 
   if (!canResetPassword) {
     return null
@@ -62,9 +70,23 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
     setOpen(nextOpen)
     if (!nextOpen) {
       setNewPassword('')
+      setShowPassword(false)
+      setCopied(false)
       setValidationError(null)
       setSuccess(false)
       resetPasswordMutation.reset()
+    }
+  }
+
+  async function handleCopyPassword() {
+    if (!newPassword) return
+    try {
+      await navigator.clipboard.writeText(newPassword)
+      setCopied(true)
+      toast.success(t('details.user.passwordCopied', 'Temporary password copied to clipboard.'))
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard write unavailable in non-HTTPS contexts
     }
   }
 
@@ -95,7 +117,7 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="text-destructive hover:text-destructive">
+        <Button variant="outline" size="sm" className="text-destructive hover:text-destructive">
           {t('details.user.resetPasswordTitle', 'Reset password')}
         </Button>
       </DialogTrigger>
@@ -110,19 +132,57 @@ export function AdminResetPasswordDialog({ userId, userRoles }: AdminResetPasswo
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="new-password">{t('details.user.newPasswordLabel', 'New password')}</Label>
-              <Input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => {
-                  setNewPassword(e.target.value)
-                  if (validationError) setValidationError(null)
-                  if (resetPasswordMutation.isError) resetPasswordMutation.reset()
-                }}
-                placeholder={t('details.user.newPasswordPlaceholder', 'Enter new password')}
-                autoComplete="new-password"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="new-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value)
+                    setCopied(false)
+                    if (validationError) setValidationError(null)
+                    if (resetPasswordMutation.isError) resetPasswordMutation.reset()
+                  }}
+                  placeholder={t('details.user.newPasswordPlaceholder', 'Enter new password')}
+                  autoComplete="new-password"
+                  className="pr-18"
+                  required
+                />
+                <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+                  {newPassword.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyPassword()}
+                      className="rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      aria-label={t('details.user.copyPassword', 'Copy password')}
+                      title={t('details.user.copyPassword', 'Copy password')}
+                    >
+                      {copied ? (
+                        <Check className="h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    aria-label={
+                      showPassword
+                        ? t('auth.login.hidePassword', 'Hide password')
+                        : t('auth.login.showPassword', 'Show password')
+                    }
+                    title={
+                      showPassword
+                        ? t('auth.login.hidePassword', 'Hide password')
+                        : t('auth.login.showPassword', 'Show password')
+                    }
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
               <PasswordStrengthIndicator password={newPassword} />
               {displayError ? (
                 <p className="text-sm text-destructive">{displayError}</p>

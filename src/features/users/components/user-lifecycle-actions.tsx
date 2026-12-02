@@ -4,6 +4,17 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { useSessionQuery } from '@/features/auth/hooks/use-session'
 import { useUpdateUserRoles, useUpdateUserStatus } from '@/features/users/hooks/use-user-lifecycle-actions'
 import type { UserDetail, UserRole, UserStatus } from '@/features/users/types/user'
 import { userRoleOptions, userStatusOptions } from '@/features/users/types/user-form'
@@ -96,8 +107,12 @@ function getMutationErrorMessage(error: unknown, fallbackMessage: string): strin
 
 export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
   const { t } = useTranslation()
+  const sessionQuery = useSessionQuery()
+  const isSelf = sessionQuery.data?.user.id === user.id
   const [statusValue, setStatusValue] = useState<UserStatus>(user.status)
   const [roleValues, setRoleValues] = useState<UserRole[]>(user.roles)
+  const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false)
+  const [isRoleConfirmOpen, setIsRoleConfirmOpen] = useState(false)
 
   const updateStatusMutation = useUpdateUserStatus(user.id)
   const updateRolesMutation = useUpdateUserRoles(user.id)
@@ -155,9 +170,9 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
                   key={status}
                   type="button"
                   onClick={() => setStatusValue(status)}
-                  disabled={updateStatusMutation.isPending}
+                  disabled={updateStatusMutation.isPending || (isSelf && status !== 'ACTIVE')}
                   className={cn(
-                    'flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all',
+                    'flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all disabled:pointer-events-none disabled:opacity-50',
                     isSelected
                       ? `${meta.activeClass} font-semibold shadow-xs`
                       : 'border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground'
@@ -169,19 +184,61 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
               )
             })}
           </div>
+          {isSelf ? (
+            <p className="text-xs text-muted-foreground">
+              {t('details.user.cannotDisableSelf', 'You cannot deactivate or lock your own account.')}
+            </p>
+          ) : null}
           {statusErrorMessage ? (
             <p className="text-sm text-destructive">{statusErrorMessage}</p>
           ) : null}
           <Button
             type="button"
             variant="outline"
-            disabled={updateStatusMutation.isPending || statusValue === user.status}
+            disabled={updateStatusMutation.isPending || statusValue === user.status || (isSelf && statusValue !== 'ACTIVE')}
             onClick={() => {
+              if (statusValue === 'INACTIVE' || statusValue === 'LOCKED') {
+                setIsStatusConfirmOpen(true)
+                return
+              }
               void updateStatusMutation.mutateAsync(statusValue).catch(() => {})
             }}
           >
             {updateStatusMutation.isPending ? t('userForm.submittingEdit', 'Saving...') : t('userForm.submitEdit', 'Save status')}
           </Button>
+
+          <AlertDialog open={isStatusConfirmOpen} onOpenChange={setIsStatusConfirmOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t('details.user.statusConfirmTitle', 'Confirm status change?')}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t(
+                    'details.user.statusConfirmDescription',
+                    'Changing this user status to Inactive or Locked will revoke all active sessions immediately.'
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={updateStatusMutation.isPending}>
+                  {t('details.asset.archiveCancel', 'Cancel')}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={updateStatusMutation.isPending}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    void updateStatusMutation
+                      .mutateAsync(statusValue)
+                      .then(() => setIsStatusConfirmOpen(false))
+                      .catch(() => {})
+                  }}
+                >
+                  {t('details.user.statusConfirmAction', 'Confirm')}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
 
@@ -246,11 +303,50 @@ export function UserLifecycleActions({ user }: UserLifecycleActionsProps) {
             variant="outline"
             disabled={updateRolesMutation.isPending || roleValues.length === 0 || rolesUnchanged}
             onClick={() => {
+              const losingSelfOrgAdmin =
+                isSelf && user.roles.includes('ORG_ADMIN') && !roleValues.includes('ORG_ADMIN')
+              if (losingSelfOrgAdmin) {
+                setIsRoleConfirmOpen(true)
+                return
+              }
               void updateRolesMutation.mutateAsync(roleValues).catch(() => {})
             }}
           >
             {updateRolesMutation.isPending ? t('userForm.submittingEdit', 'Saving...') : t('userForm.submitEdit', 'Save roles')}
           </Button>
+
+          <AlertDialog open={isRoleConfirmOpen} onOpenChange={setIsRoleConfirmOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t('details.user.selfDemoteTitle', 'Remove Organization Admin from yourself?')}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t(
+                    'details.user.selfDemoteDescription',
+                    'Removing Organization Admin from your own account will revoke your administrative access immediately.'
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={updateRolesMutation.isPending}>
+                  {t('details.asset.archiveCancel', 'Cancel')}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={updateRolesMutation.isPending}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    void updateRolesMutation
+                      .mutateAsync(roleValues)
+                      .then(() => setIsRoleConfirmOpen(false))
+                      .catch(() => {})
+                  }}
+                >
+                  {t('details.user.selfDemoteConfirm', 'Remove Admin role')}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
     </>

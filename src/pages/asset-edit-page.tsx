@@ -9,7 +9,7 @@ import {
 } from '@/features/assets/components/asset-form'
 import {
   type AssetFormValues,
-  toAssetInput,
+  toUpdateAssetInput,
 } from '@/features/assets/types/asset-form'
 import { useAssetDetailQuery } from '@/features/assets/hooks/use-asset-detail'
 import { useUpdateAssetMutation } from '@/features/assets/hooks/use-update-asset'
@@ -43,7 +43,7 @@ export function AssetEditPage() {
 
   async function handleSubmit(values: AssetFormValues) {
     try {
-      const asset = await updateAssetMutation.mutateAsync(toAssetInput(values))
+      const asset = await updateAssetMutation.mutateAsync(toUpdateAssetInput(values))
       navigate(`/app/assets/${asset.id}`, { replace: true })
     } catch {
       // error state handled via updateAssetMutation.error
@@ -51,11 +51,14 @@ export function AssetEditPage() {
   }
 
   const errorMessage =
-    updateAssetMutation.error instanceof HttpError && updateAssetMutation.error.status === 400
-      ? t('assetForm.errorEdit', 'Unable to save the asset with the provided data.')
-      : updateAssetMutation.isError
-        ? t('assetForm.errorGeneric', 'Unable to save the asset right now.')
-        : undefined
+    updateAssetMutation.error instanceof HttpError && updateAssetMutation.error.status === 409
+      ? t('assetForm.errorDuplicateTag', 'An asset with this tag already exists in your organization.')
+      : updateAssetMutation.error instanceof HttpError && updateAssetMutation.error.status === 400
+        ? updateAssetMutation.error.message ||
+          t('assetForm.errorEdit', 'Unable to save the asset with the provided data.')
+        : updateAssetMutation.isError
+          ? t('assetForm.errorGeneric', 'Unable to save the asset right now.')
+          : undefined
 
   return (
     <section className="space-y-6">
@@ -91,7 +94,32 @@ export function AssetEditPage() {
         </Card>
       ) : null}
 
-      {assetQuery.isSuccess ? (
+      {assetQuery.isSuccess && assetQuery.data.archivedAt ? (
+        <Card className="max-w-2xl border-border shadow-none">
+          <CardHeader>
+            <CardTitle className="text-base font-medium">
+              {t('details.asset.alreadyArchived', 'This asset has already been archived.')}
+            </CardTitle>
+            <CardDescription>
+              {t(
+                'details.asset.archiveHint',
+                'Archived assets are read-only and hidden from active lists.'
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <button
+              type="button"
+              onClick={() => navigate(`/app/assets/${assetId}`)}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('assetForm.back', 'Back to asset')}
+            </button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {assetQuery.isSuccess && !assetQuery.data.archivedAt ? (
         <Card className="max-w-2xl border-border shadow-none">
           <CardHeader>
             <CardTitle className="text-2xl font-semibold tracking-tight">

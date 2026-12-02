@@ -333,6 +333,7 @@
     "submittingEdit": "Saving...",
     "back": "Back to assets",
     "errorNew": "Unable to create the asset with the provided data.",
+    "errorDuplicateTag": "An asset with this tag already exists in your organization.",
     "errorEdit": "Unable to update the asset with the provided data.",
     "errorGeneric": "Unable to process the request right now."
   },
@@ -425,10 +426,17 @@
     "asset": {
       "notFound": "Asset not found.",
       "alreadyArchived": "This asset has already been archived.",
+      "archiveRequiresRetired": "Only retired assets can be archived. Change the status to Retired first.",
+      "archiveHint": "Archiving permanently hides this retired asset from active lists.",
       "archiveTitle": "Archive Asset",
       "archiveDescription": "Are you sure you want to archive this asset? This action will hide the asset from active lists.",
       "archiveConfirm": "Yes, archive",
       "archiveCancel": "Cancel",
+      "retireTitle": "Retire this asset?",
+      "retireDescription": "Retired is a terminal status and cannot be reversed. You will be able to archive the asset afterward.",
+      "retireConfirm": "Confirm retirement",
+      "statusLockedAssigned": "Return this asset before changing its status.",
+      "statusLockedRetired": "Retired is a terminal status and cannot be changed.",
       "unassigned": "This asset is currently unassigned.",
       "assignedTo": "Assigned to",
       "assignedSince": "Since"
@@ -484,7 +492,16 @@
       "resetSuccess": "Password reset successfully.",
       "resetError": "Failed to reset password.",
       "passwordMinLengthError": "Password must be at least 8 characters long.",
-      "noRoles": "No roles"
+      "noRoles": "No roles",
+      "cannotDisableSelf": "You cannot deactivate or lock your own account.",
+      "statusConfirmTitle": "Confirm status change?",
+      "statusConfirmDescription": "Changing this user status to Inactive or Locked will revoke all active sessions immediately.",
+      "statusConfirmAction": "Confirm",
+      "selfDemoteTitle": "Remove Organization Admin from yourself?",
+      "selfDemoteDescription": "Removing Organization Admin from your own account will revoke your administrative access immediately.",
+      "selfDemoteConfirm": "Remove Admin role",
+      "copyPassword": "Copy password",
+      "passwordCopied": "Temporary password copied to clipboard."
     },
     "loading": "Loading...",
     "loadingUser": "Fetching the latest user details."
@@ -576,7 +593,8 @@
       "adminEmail": "admin@company.com",
       "organizationName": "Acme Corp",
       "adminFullName": "Jane Smith",
-      "adminPassword": "Create a strong password"
+      "adminPassword": "Create a strong password",
+      "confirmPassword": "Repeat your password"
     },
     "submit": "Complete Setup",
     "submitting": "Setting up...",
@@ -682,6 +700,7 @@
     "back": "Back to people",
     "errorNew": "Unable to create the person with the provided data.",
     "errorEdit": "Unable to save the person with the provided data.",
+    "errorDeactivateWithAssets": "Cannot deactivate a person who currently has assigned assets. Return their assets first.",
     "errorGeneric": "Unable to save the person right now.",
     "errorTitle": "Unable to load person",
     "errorDescription": "Please refresh the page or try again in a moment.",
@@ -729,6 +748,8 @@
     "passwordMax": "Password must be at most 72 characters.",
     "passwordUppercase": "Password must contain at least one uppercase letter.",
     "passwordNumber": "Password must contain at least one number.",
-    "passwordSpecial": "Password must contain at least one special character."
+    "passwordSpecial": "Password must contain at least one special character.",
+    "confirmPasswordRequired": "Confirm the password.",
+    "passwordMismatch": "Passwords do not match."
   }
 }

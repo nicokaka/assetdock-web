@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { CreateAssetInput } from '@/features/assets/types/asset'
+import type { CreateAssetInput, UpdateAssetInput } from '@/features/assets/types/asset'
 
 const optionalUuidField = z.union([z.uuid('validation.invalidOption'), z.literal('')])
 
@@ -26,6 +26,21 @@ export function toAssetInput(values: AssetFormValues): CreateAssetInput {
     serialNumber: values.serialNumber || undefined,
     hostname: values.hostname || undefined,
     description: values.description || undefined,
+    categoryId: values.categoryId || undefined,
+    manufacturerId: values.manufacturerId || undefined,
+    currentLocationId: values.currentLocationId || undefined,
+    purchaseDate: values.purchaseDate || undefined,
+    warrantyExpiryDate: values.warrantyExpiryDate || undefined,
+  }
+}
+
+export function toUpdateAssetInput(values: AssetFormValues): UpdateAssetInput {
+  return {
+    assetTag: values.assetTag,
+    displayName: values.displayName,
+    serialNumber: values.serialNumber ?? '',
+    hostname: values.hostname ?? '',
+    description: values.description ?? '',
     categoryId: values.categoryId || undefined,
     manufacturerId: values.manufacturerId || undefined,
     currentLocationId: values.currentLocationId || undefined,

@@ -17,6 +17,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { getTodayLocalDate } from '@/lib/format'
 import { HttpError } from '@/lib/http-client'
 import { cn } from '@/lib/utils'
 import { useCheckoutMutation } from '../hooks/use-checkout-actions'
@@ -207,7 +208,7 @@ export function CheckoutDialog({ assetId, assetName }: CheckoutDialogProps) {
                 type="date"
                 value={expectedReturnDate}
                 onChange={(e) => setExpectedReturnDate(e.target.value)}
-                min={new Date().toISOString().split('T')[0]}
+                min={getTodayLocalDate()}
                 disabled={checkoutMutation.isPending}
               />
             </div>

@@ -15,4 +15,14 @@ export const setupSchema = z.object({
   adminPassword: strongPasswordSchema,
 })
 
+export const setupFormSchema = setupSchema
+  .extend({
+    confirmPassword: z.string().min(1, 'validation.confirmPasswordRequired'),
+  })
+  .refine((data) => data.adminPassword === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'validation.passwordMismatch',
+  })
+
 export type SetupInput = z.infer<typeof setupSchema>
+export type SetupFormValues = z.infer<typeof setupFormSchema>

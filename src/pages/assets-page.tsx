@@ -38,6 +38,7 @@ export function AssetsPage() {
   const [locationId, setLocationId] = useState(() => searchParams.get('locationId') ?? 'all')
   const debouncedSearch = useDebounce(search, 400)
   const lastUrlSearchRef = useRef(searchParams.get('search') ?? '')
+  const lastDebouncedSearchRef = useRef(debouncedSearch)
 
   // Sync state with URL when browser navigation occurs (back/forward or external link)
   useEffect(() => {
@@ -70,7 +71,8 @@ export function AssetsPage() {
 
   // Update URL search parameter when debounced search changes
   useEffect(() => {
-    // Only update if search has actually debounced to a different value than the URL param
+    if (debouncedSearch === lastDebouncedSearchRef.current) return
+    lastDebouncedSearchRef.current = debouncedSearch
     const currentUrlSearch = searchParams.get('search') ?? ''
     if (debouncedSearch !== currentUrlSearch) {
       lastUrlSearchRef.current = debouncedSearch

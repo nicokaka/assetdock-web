@@ -10,6 +10,14 @@ export const userRoleOptions: UserRole[] = [
   'VIEWER',
 ]
 
+const allUserRoleOptions: [UserRole, ...UserRole[]] = [
+  'SUPER_ADMIN',
+  'ORG_ADMIN',
+  'ASSET_MANAGER',
+  'AUDITOR',
+  'VIEWER',
+]
+
 export const userStatusOptions: UserStatus[] = [
   'ACTIVE',
   'INACTIVE',
@@ -41,7 +49,7 @@ export type CreateUserInput = {
 export const userEditFormSchema = z.object({
   fullName: z.string().trim().min(1, 'validation.fullNameRequired'),
   email: z.email('validation.emailInvalid'),
-  roles: z.array(z.enum(userRoleOptions)).min(1, 'validation.rolesRequired'),
+  roles: z.array(z.enum(allUserRoleOptions)).min(1, 'validation.rolesRequired'),
   status: z.enum(userStatusOptions),
 })
 

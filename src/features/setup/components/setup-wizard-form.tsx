@@ -1,10 +1,16 @@
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Eye, EyeOff } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { HttpError } from '@/lib/http-client'
 import { useSetup } from '@/features/setup/hooks/use-setup'
-import { type SetupInput, setupSchema } from '@/features/setup/schemas/setup-schema'
+import {
+  type SetupFormValues,
+  type SetupInput,
+  setupFormSchema,
+} from '@/features/setup/schemas/setup-schema'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -20,24 +26,32 @@ import { PasswordStrengthIndicator } from '@/features/setup/components/password-
 export function SetupWizardForm() {
   const { t } = useTranslation()
   const setupMutation = useSetup()
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  const form = useForm<SetupInput>({
-    resolver: zodResolver(setupSchema),
+  const form = useForm<SetupFormValues>({
+    resolver: zodResolver(setupFormSchema),
     defaultValues: {
       organizationName: '',
       adminFullName: '',
       adminEmail: '',
       adminPassword: '',
+      confirmPassword: '',
     },
   })
 
   const password = useWatch({ control: form.control, name: 'adminPassword' })
 
-  async function onSubmit(values: SetupInput) {
+  async function onSubmit(values: SetupFormValues) {
     form.clearErrors('root')
 
     try {
-      await setupMutation.mutateAsync(values)
+      await setupMutation.mutateAsync({
+        organizationName: values.organizationName,
+        adminFullName: values.adminFullName,
+        adminEmail: values.adminEmail,
+        adminPassword: values.adminPassword,
+      })
     } catch (error) {
       if (error instanceof HttpError) {
         if (error.status === 409) {
@@ -150,15 +164,64 @@ export function SetupWizardForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('setup.labels.adminPassword', 'Administrator password')}</FormLabel>
-              <FormControl>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder={t('setup.placeholders.adminPassword', 'Create a strong password')}
-                  {...field}
-                />
-              </FormControl>
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    className="pr-10"
+                    placeholder={t('setup.placeholders.adminPassword', 'Create a strong password')}
+                    {...field}
+                  />
+                </FormControl>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  aria-label={
+                    showPassword
+                      ? t('auth.login.hidePassword', 'Hide password')
+                      : t('auth.login.showPassword', 'Show password')
+                  }
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               <PasswordStrengthIndicator password={password} />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="confirmPassword"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('setup.labels.confirmPassword', 'Confirm password')}</FormLabel>
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    className="pr-10"
+                    placeholder={t('setup.placeholders.confirmPassword', 'Repeat your password')}
+                    {...field}
+                  />
+                </FormControl>
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  aria-label={
+                    showConfirmPassword
+                      ? t('auth.login.hidePassword', 'Hide password')
+                      : t('auth.login.showPassword', 'Show password')
+                  }
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               <FormMessage />
             </FormItem>
           )}

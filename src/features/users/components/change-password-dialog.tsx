@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound } from 'lucide-react'
+import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -30,6 +30,9 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showCurrent, setShowCurrent] = useState(false)
+  const [showNew, setShowNew] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
 
   const changePasswordMutation = useChangePassword({
@@ -46,6 +49,9 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')
+    setShowCurrent(false)
+    setShowNew(false)
+    setShowConfirm(false)
     setValidationError(null)
     changePasswordMutation.reset()
   }
@@ -124,39 +130,69 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
               <Label htmlFor="current-password">
                 {t('auth.changePassword.currentPasswordLabel', 'Current password')}
               </Label>
-              <Input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => {
-                  setCurrentPassword(e.target.value)
-                  clearErrorsOnInput()
-                }}
-                placeholder={t(
-                  'auth.changePassword.currentPasswordPlaceholder',
-                  'Enter current password',
-                )}
-                autoComplete="current-password"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="current-password"
+                  type={showCurrent ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value)
+                    clearErrorsOnInput()
+                  }}
+                  placeholder={t(
+                    'auth.changePassword.currentPasswordPlaceholder',
+                    'Enter current password',
+                  )}
+                  autoComplete="current-password"
+                  className="pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrent((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  aria-label={
+                    showCurrent
+                      ? t('auth.login.hidePassword', 'Hide password')
+                      : t('auth.login.showPassword', 'Show password')
+                  }
+                >
+                  {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="self-new-password">
                 {t('auth.changePassword.newPasswordLabel', 'New password')}
               </Label>
-              <Input
-                id="self-new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => {
-                  setNewPassword(e.target.value)
-                  clearErrorsOnInput()
-                }}
-                placeholder={t('auth.changePassword.newPasswordPlaceholder', 'Enter new password')}
-                autoComplete="new-password"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="self-new-password"
+                  type={showNew ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value)
+                    clearErrorsOnInput()
+                  }}
+                  placeholder={t('auth.changePassword.newPasswordPlaceholder', 'Enter new password')}
+                  autoComplete="new-password"
+                  className="pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNew((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  aria-label={
+                    showNew
+                      ? t('auth.login.hidePassword', 'Hide password')
+                      : t('auth.login.showPassword', 'Show password')
+                  }
+                >
+                  {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               <PasswordStrengthIndicator password={newPassword} />
             </div>
 
@@ -164,21 +200,36 @@ export function ChangePasswordDialog({ userId }: ChangePasswordDialogProps) {
               <Label htmlFor="confirm-new-password">
                 {t('auth.changePassword.confirmPasswordLabel', 'Confirm new password')}
               </Label>
-              <Input
-                id="confirm-new-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value)
-                  clearErrorsOnInput()
-                }}
-                placeholder={t(
-                  'auth.changePassword.confirmPasswordPlaceholder',
-                  'Confirm new password',
-                )}
-                autoComplete="new-password"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="confirm-new-password"
+                  type={showConfirm ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    clearErrorsOnInput()
+                  }}
+                  placeholder={t(
+                    'auth.changePassword.confirmPasswordPlaceholder',
+                    'Confirm new password',
+                  )}
+                  autoComplete="new-password"
+                  className="pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  aria-label={
+                    showConfirm
+                      ? t('auth.login.hidePassword', 'Hide password')
+                      : t('auth.login.showPassword', 'Show password')
+                  }
+                >
+                  {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {displayError ? <p className="text-sm text-destructive">{displayError}</p> : null}

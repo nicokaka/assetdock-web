@@ -53,9 +53,16 @@ export function AssetForm({
     defaultValues,
   })
 
-  const categories = categoriesQuery.data?.filter((item) => item.active) ?? []
-  const manufacturers = manufacturersQuery.data?.filter((item) => item.active) ?? []
-  const locations = locationsQuery.data?.filter((item) => item.active) ?? []
+  const categories =
+    categoriesQuery.data?.filter((item) => item.active || item.id === defaultValues.categoryId) ?? []
+  const manufacturers =
+    manufacturersQuery.data?.filter(
+      (item) => item.active || item.id === defaultValues.manufacturerId
+    ) ?? []
+  const locations =
+    locationsQuery.data?.filter(
+      (item) => item.active || item.id === defaultValues.currentLocationId
+    ) ?? []
 
   return (
     <Form {...form}>
