@@ -264,6 +264,7 @@
       "asset": "Ativo",
       "user": "Pessoa",
       "expectedReturn": "Data de Devolução Esperada",
+      "temporaryLoanToggle": "Empréstimo temporário (definir previsão de devolução)",
       "notes": "Notas",
       "notesPlaceholder": "Acessórios entregues, estado do item, motivo...",
       "submit": "Confirmar atribuição",

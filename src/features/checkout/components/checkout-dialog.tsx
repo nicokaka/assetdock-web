@@ -33,6 +33,7 @@ export function CheckoutDialog({ assetId, assetName }: CheckoutDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [personId, setPersonId] = useState<string>('')
+  const [isTemporaryLoan, setIsTemporaryLoan] = useState(false)
   const [expectedReturnDate, setExpectedReturnDate] = useState<string>('')
   const [notes, setNotes] = useState('')
 
@@ -58,6 +59,7 @@ export function CheckoutDialog({ assetId, assetName }: CheckoutDialogProps) {
   const resetForm = () => {
     setSearch('')
     setPersonId('')
+    setIsTemporaryLoan(false)
     setExpectedReturnDate('')
     setNotes('')
     checkoutMutation.reset()
@@ -70,9 +72,10 @@ export function CheckoutDialog({ assetId, assetName }: CheckoutDialogProps) {
     try {
       await checkoutMutation.mutateAsync({
         personId,
-        expectedReturnDate: expectedReturnDate
-          ? new Date(`${expectedReturnDate}T23:59:59`).toISOString()
-          : undefined,
+        expectedReturnDate:
+          isTemporaryLoan && expectedReturnDate
+            ? new Date(`${expectedReturnDate}T23:59:59`).toISOString()
+            : undefined,
         notes: notes.trim() || undefined,
       })
       setIsOpen(false)
@@ -199,18 +202,41 @@ export function CheckoutDialog({ assetId, assetName }: CheckoutDialogProps) {
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`checkout-return-date-${assetId}`}>
-                {t('app.checkout.expectedReturn', 'Expected Return Date')}
-              </Label>
-              <Input
-                id={`checkout-return-date-${assetId}`}
-                type="date"
-                value={expectedReturnDate}
-                onChange={(e) => setExpectedReturnDate(e.target.value)}
-                min={getTodayLocalDate()}
-                disabled={checkoutMutation.isPending}
-              />
+            <div className="space-y-2">
+              <label className="flex cursor-pointer select-none items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={isTemporaryLoan}
+                  onChange={(e) => {
+                    const checked = e.target.checked
+                    setIsTemporaryLoan(checked)
+                    if (!checked) setExpectedReturnDate('')
+                  }}
+                  disabled={checkoutMutation.isPending}
+                  className="h-3.5 w-3.5 rounded border-input accent-primary"
+                />
+                <span>
+                  {t(
+                    'app.checkout.temporaryLoanToggle',
+                    'Temporary loan (set expected return date)',
+                  )}
+                </span>
+              </label>
+              {isTemporaryLoan ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor={`checkout-return-date-${assetId}`}>
+                    {t('app.checkout.expectedReturn', 'Expected Return Date')}
+                  </Label>
+                  <Input
+                    id={`checkout-return-date-${assetId}`}
+                    type="date"
+                    value={expectedReturnDate}
+                    onChange={(e) => setExpectedReturnDate(e.target.value)}
+                    min={getTodayLocalDate()}
+                    disabled={checkoutMutation.isPending}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="space-y-1.5">

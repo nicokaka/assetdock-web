@@ -264,6 +264,7 @@
       "asset": "Asset",
       "user": "Person",
       "expectedReturn": "Expected Return Date",
+      "temporaryLoanToggle": "Temporary loan (set expected return date)",
       "notes": "Notes",
       "notesPlaceholder": "Accessories included, condition, loan reason...",
       "submit": "Confirm assignment",
