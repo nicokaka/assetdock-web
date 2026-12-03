@@ -3,7 +3,7 @@ import type { GlobalSearchResult } from '@/features/search/types/search'
 
 export async function searchGlobal(query: string) {
   if (!query || query.length < 2) {
-    return { assets: [], users: [] }
+    return { assets: [], people: [], users: [] }
   }
   const searchParams = new URLSearchParams()
   searchParams.set('q', query)

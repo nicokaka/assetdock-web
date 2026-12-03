@@ -13,6 +13,7 @@ import {
   Activity,
   ChevronDown,
   ChevronRight,
+  Download,
   KeyRound,
   Shield,
 } from 'lucide-react'
@@ -54,6 +55,7 @@ function getEventIcon(item: AuditLogItem) {
   if (eventType === 'ASSET_UNASSIGNED' || eventType === 'ASSET_CHECKED_IN') {
     return <PackageX className="h-3.5 w-3.5" />
   }
+  if (eventType === 'ASSET_EXPORTED') return <Download className="h-3.5 w-3.5" />
   if (eventType === 'ASSET_UPDATED' || eventType === 'USER_UPDATED') {
     return <RefreshCw className="h-3.5 w-3.5" />
   }
@@ -75,6 +77,19 @@ function getEventSubtitle(item: AuditLogItem, t: TFunction): string | null {
 
   if (details.action === 'password_changed') {
     return t('app.overview.activity.passwordChanged', 'Password changed')
+  }
+
+  if (item.eventType === 'ASSET_EXPORTED') {
+    const format = getStringField(details, 'format')
+    const count = typeof details.recordCount === 'number' ? details.recordCount : null
+    if (format && count !== null) {
+      return t('app.overview.activity.exportSummary', {
+        format,
+        count,
+        defaultValue: '{{format}} · {{count}} records',
+      })
+    }
+    if (format) return format
   }
 
   if (item.eventType === 'USER_ROLES_UPDATED' && Array.isArray(details.newRoles)) {

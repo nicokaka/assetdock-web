@@ -83,7 +83,30 @@
       "exportCsv": "Export CSV",
       "exporting": "Exporting...",
       "exportSuccess": "CSV exported successfully.",
-      "exportError": "Failed to export CSV. Please try again.",
+      "exportError": "Failed to export assets. Please try again.",
+      "exportModal": {
+        "trigger": "Export",
+        "title": "Export Asset Inventory",
+        "description": "Choose the format, scope, and LGPD privacy level.",
+        "formatLabel": "Format",
+        "formats": {
+          "pdfTitle": "Executive Report (PDF)",
+          "pdfDesc": "Summary KPIs, category & location breakdown, and formatted inventory table.",
+          "xlsxTitle": "Excel Spreadsheet (.xlsx)",
+          "xlsxDesc": "Native workbook with readable names, frozen header, and proper encoding.",
+          "csvTitle": "CSV File (.csv)",
+          "csvDesc": "Lightweight delimiter-separated export compatible with Excel and BI tools."
+        },
+        "scopeLabel": "Scope",
+        "scopeFiltered": "Current filters ({{count}})",
+        "scopeAll": "All inventory",
+        "scopeAllWithCount": "All inventory ({{count}})",
+        "includePersonalData": "Include assigned person name (personal data)",
+        "includePersonalDataHint": "Keep unchecked for executive sharing to comply with LGPD data minimization.",
+        "auditNotice": "Every export is recorded in the Audit Logs (LGPD compliance).",
+        "submit": "Generate export",
+        "success": "Export generated and logged for auditing."
+      },
       "searchPlaceholder": "Search by tag, name or serial...",
       "allStatuses": "All Statuses",
       "allCategories": "All Categories",
@@ -178,6 +201,7 @@
         "collapse": "Collapse",
         "latest": "Latest",
         "passwordChanged": "Password changed",
+        "exportSummary": "{{format}} · {{count}} records",
         "justNow": "just now",
         "mAgo": "m ago",
         "hAgo": "h ago",
@@ -208,6 +232,7 @@
         "ASSET_UNASSIGNED": "Asset unassigned",
         "ASSET_CHECKED_OUT": "Asset assigned",
         "ASSET_CHECKED_IN": "Asset returned",
+        "ASSET_EXPORTED": "Asset inventory exported",
         "CATEGORY_CREATED": "Category created",
         "CATEGORY_UPDATED": "Category updated",
         "MANUFACTURER_CREATED": "Manufacturer created",
@@ -645,12 +670,31 @@
   },
   "search": {
     "dialogTitle": "Global search",
-    "dialogDescription": "Search across assets and users.",
+    "dialogDescription": "Search across assets, people, and users.",
     "placeholder": "Type a command or search...",
-    "typeHint": "Type at least 2 characters to search assets and users...",
+    "clear": "Clear search",
+    "typeHint": "Type at least 2 characters to search assets, people, and users...",
     "searching": "Searching...",
     "error": "Unable to perform search right now.",
-    "noResults": "No results found."
+    "noResults": "No results found.",
+    "quickActions": "Quick Actions",
+    "navigation": "Navigation",
+    "keyboardNavigate": "navigate",
+    "keyboardClose": "close",
+    "actions": {
+      "newAsset": "New asset",
+      "newPerson": "New person",
+      "newUser": "New user",
+      "importCsv": "Import CSV"
+    },
+    "nav": {
+      "overview": "Overview",
+      "assets": "Assets",
+      "people": "People",
+      "users": "Users",
+      "imports": "Imports",
+      "auditLogs": "Audit Logs"
+    }
   },
   "toast": {
     "asset": {

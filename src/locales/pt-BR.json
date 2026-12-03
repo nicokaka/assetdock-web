@@ -83,7 +83,30 @@
       "exportCsv": "Exportar CSV",
       "exporting": "Exportando...",
       "exportSuccess": "CSV exportado com sucesso.",
-      "exportError": "Não foi possível exportar o CSV. Tente novamente.",
+      "exportError": "Não foi possível exportar os ativos. Tente novamente.",
+      "exportModal": {
+        "trigger": "Exportar",
+        "title": "Exportar Parque de Ativos",
+        "description": "Escolha o formato, o escopo e o nível de privacidade conforme a LGPD.",
+        "formatLabel": "Formato",
+        "formats": {
+          "pdfTitle": "Relatório Executivo (PDF)",
+          "pdfDesc": "KPIs consolidados, distribuição por categoria/localização e tabela formatada.",
+          "xlsxTitle": "Planilha Excel (.xlsx)",
+          "xlsxDesc": "Planilha nativa com nomes legíveis, cabeçalho congelado e codificação correta.",
+          "csvTitle": "Arquivo CSV (.csv)",
+          "csvDesc": "Arquivo leve separado por ponto e vírgula, compatível com Excel e BI."
+        },
+        "scopeLabel": "Escopo",
+        "scopeFiltered": "Filtros atuais ({{count}})",
+        "scopeAll": "Todo o parque de ativos",
+        "scopeAllWithCount": "Todo o parque ({{count}})",
+        "includePersonalData": "Incluir nome do responsável (dados pessoais)",
+        "includePersonalDataHint": "Mantenha desmarcado para apresentações à diretoria (minimização de dados — LGPD).",
+        "auditNotice": "Toda exportação é registrada nos Logs de Auditoria (conformidade LGPD).",
+        "submit": "Gerar exportação",
+        "success": "Exportação gerada e registrada para auditoria."
+      },
       "searchPlaceholder": "Buscar por tag, nome ou serial...",
       "allStatuses": "Todos os Status",
       "allCategories": "Todas as Categorias",
@@ -178,6 +201,7 @@
         "collapse": "Recolher",
         "latest": "Última",
         "passwordChanged": "Alteração de senha",
+        "exportSummary": "{{format}} · {{count}} registros",
         "justNow": "agora mesmo",
         "mAgo": "m atrás",
         "hAgo": "h atrás",
@@ -208,6 +232,7 @@
         "ASSET_UNASSIGNED": "Ativo desatribuído",
         "ASSET_CHECKED_OUT": "Ativo atribuído",
         "ASSET_CHECKED_IN": "Ativo devolvido",
+        "ASSET_EXPORTED": "Parque de ativos exportado",
         "CATEGORY_CREATED": "Categoria criada",
         "CATEGORY_UPDATED": "Categoria atualizada",
         "MANUFACTURER_CREATED": "Fabricante criado",
@@ -645,12 +670,31 @@
   },
   "search": {
     "dialogTitle": "Busca global",
-    "dialogDescription": "Busque por ativos e usuários.",
+    "dialogDescription": "Busque por ativos, pessoas e usuários.",
     "placeholder": "Digite um comando ou busque...",
-    "typeHint": "Digite pelo menos 2 caracteres para buscar ativos e usuários...",
+    "clear": "Limpar busca",
+    "typeHint": "Digite pelo menos 2 caracteres para buscar ativos, pessoas e usuários...",
     "searching": "Buscando...",
     "error": "Não foi possível realizar a busca no momento.",
-    "noResults": "Nenhum resultado encontrado."
+    "noResults": "Nenhum resultado encontrado.",
+    "quickActions": "Ações Rápidas",
+    "navigation": "Navegação",
+    "keyboardNavigate": "navegar",
+    "keyboardClose": "fechar",
+    "actions": {
+      "newAsset": "Novo ativo",
+      "newPerson": "Nova pessoa",
+      "newUser": "Novo usuário",
+      "importCsv": "Importar CSV"
+    },
+    "nav": {
+      "overview": "Visão Geral",
+      "assets": "Ativos",
+      "people": "Pessoas",
+      "users": "Usuários",
+      "imports": "Importações",
+      "auditLogs": "Logs de Auditoria"
+    }
   },
   "toast": {
     "asset": {

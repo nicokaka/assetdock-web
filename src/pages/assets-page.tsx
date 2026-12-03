@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Download } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -7,10 +6,12 @@ import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { AssetsList } from '@/features/assets/components/assets-list'
+import { ExportAssetsDialog } from '@/features/assets/components/export-assets-dialog'
 import { useAssetsQuery } from '@/features/assets/hooks/use-assets'
 import { useSessionQuery } from '@/features/auth/hooks/use-session'
-import { canManageAssets } from '@/features/auth/utils/permissions'
+import { canExportAssets, canManageAssets } from '@/features/auth/utils/permissions'
 import { useCategoriesQuery, useLocationsQuery } from '@/features/catalog/hooks/use-catalog-lookups'
+import { useDashboardStats } from '@/features/dashboard/hooks/use-dashboard-stats'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import { SearchInput } from '@/components/ui/search-input'
@@ -18,8 +19,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { assetStatusLabels } from '@/features/assets/constants/labels'
 import { useDebounce } from '@/hooks/use-debounce'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { httpClient, HttpError } from '@/lib/http-client'
-import { toast } from 'sonner'
 
 function parsePageParam(value: string | null): number {
   const parsed = value ? Number.parseInt(value, 10) : 1
@@ -31,27 +30,21 @@ export function AssetsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const [page, setPage] = useState(() => parsePageParam(searchParams.get('page')))
-  const [search, setSearch] = useState(() => searchParams.get('search') ?? '')
-  const [status, setStatus] = useState(() => searchParams.get('status') ?? 'all')
-  const [categoryId, setCategoryId] = useState(() => searchParams.get('categoryId') ?? 'all')
-  const [locationId, setLocationId] = useState(() => searchParams.get('locationId') ?? 'all')
-  const debouncedSearch = useDebounce(search, 400)
-  const lastUrlSearchRef = useRef(searchParams.get('search') ?? '')
-  const lastDebouncedSearchRef = useRef(debouncedSearch)
+  const page = parsePageParam(searchParams.get('page'))
+  const status = searchParams.get('status') ?? 'all'
+  const categoryId = searchParams.get('categoryId') ?? 'all'
+  const locationId = searchParams.get('locationId') ?? 'all'
+  const urlSearch = searchParams.get('search') ?? ''
 
-  // Sync state with URL when browser navigation occurs (back/forward or external link)
-  useEffect(() => {
-    setPage(parsePageParam(searchParams.get('page')))
-    const urlSearch = searchParams.get('search') ?? ''
-    if (urlSearch !== lastUrlSearchRef.current) {
-      lastUrlSearchRef.current = urlSearch
-      setSearch(urlSearch)
-    }
-    setStatus(searchParams.get('status') ?? 'all')
-    setCategoryId(searchParams.get('categoryId') ?? 'all')
-    setLocationId(searchParams.get('locationId') ?? 'all')
-  }, [searchParams])
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch)
+  const [search, setSearch] = useState(urlSearch)
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch)
+    setSearch(urlSearch)
+  }
+
+  const debouncedSearch = useDebounce(search, 400)
+  const lastDebouncedSearchRef = useRef(debouncedSearch)
 
   // Helper to update searchParams
   const updateUrlParam = useCallback((key: string, value: string, resetPage = true) => {
@@ -73,43 +66,17 @@ export function AssetsPage() {
   useEffect(() => {
     if (debouncedSearch === lastDebouncedSearchRef.current) return
     lastDebouncedSearchRef.current = debouncedSearch
-    const currentUrlSearch = searchParams.get('search') ?? ''
-    if (debouncedSearch !== currentUrlSearch) {
-      lastUrlSearchRef.current = debouncedSearch
+    if (debouncedSearch !== urlSearch) {
       updateUrlParam('search', debouncedSearch, true)
     }
-  }, [debouncedSearch, searchParams, updateUrlParam])
+  }, [debouncedSearch, urlSearch, updateUrlParam])
 
   const { t } = useTranslation()
   const sessionQuery = useSessionQuery()
-  const canEditAssets = canManageAssets(sessionQuery.data?.user.role)
-  const [isExporting, setIsExporting] = useState(false)
-
-  async function handleExportCsv() {
-    setIsExporting(true)
-    try {
-      const blob = await httpClient.request<Blob>('/assets/export', {
-        responseType: 'blob',
-      })
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `assets-export-${new Date().toISOString().split('T')[0]}.csv`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
-      toast.success(t('app.assets.exportSuccess', 'CSV exported successfully.'))
-    } catch (error) {
-      const message =
-        error instanceof HttpError
-          ? error.message
-          : t('app.assets.exportError', 'Failed to export CSV. Please try again.')
-      toast.error(message)
-    } finally {
-      setIsExporting(false)
-    }
-  }
+  const role = sessionQuery.data?.user.role
+  const canEditAssets = canManageAssets(role)
+  const canExport = canExportAssets(role)
+  const { stats } = useDashboardStats()
 
   const categoriesQuery = useCategoriesQuery()
   const locationsQuery = useLocationsQuery()
@@ -129,21 +96,25 @@ export function AssetsPage() {
         title={assetsQuery.data ? `${t('app.assets.title', 'Assets')} (${assetsQuery.data.totalItems})` : t('app.assets.title', 'Assets')}
         description={t('app.assets.description', 'Review the assets available to the current session.')}
         action={
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              disabled={isExporting}
-              onClick={() => void handleExportCsv()}
-            >
-              <Download className="mr-1.5 h-3.5 w-3.5" />
-              {isExporting ? t('app.assets.exporting', 'Exporting...') : t('app.assets.exportCsv', 'Export CSV')}
-            </Button>
-            {canEditAssets ? (
-              <Button variant="default" onClick={() => navigate('/app/assets/new')}>
-                {t('app.assets.newAsset', 'New Asset')}
-              </Button>
-            ) : null}
-          </div>
+          canExport || canEditAssets ? (
+            <div className="flex items-center gap-3">
+              {canExport ? (
+                <ExportAssetsDialog
+                  status={status}
+                  search={debouncedSearch}
+                  categoryId={categoryId}
+                  locationId={locationId}
+                  filteredCount={assetsQuery.data?.totalItems}
+                  totalCount={stats.total > 0 ? stats.total : undefined}
+                />
+              ) : null}
+              {canEditAssets ? (
+                <Button variant="default" onClick={() => navigate('/app/assets/new')}>
+                  {t('app.assets.newAsset', 'New Asset')}
+                </Button>
+              ) : null}
+            </div>
+          ) : undefined
         }
       />
 
